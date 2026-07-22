@@ -1,0 +1,310 @@
+{
+  "student_profile": {
+    "primary_plan": {
+      "year": 2026,
+      "department": "管理学院",
+      "major": "金融学",
+      "plan_name": "金融学专业培养方案"
+    },
+    "additional_plans": [
+      {
+        "name": "AI/管理/数学交叉兴趣"
+      }
+    ]
+  },
+  "existing_courses": [
+    {
+      "id": "WAVE-001",
+      "course_code": "WAVE001",
+      "class_code": "01",
+      "course_name": "小波分析",
+      "teacher": "李新",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "interest",
+      "capacity": 120,
+      "selected": 89,
+      "campus": "west",
+      "location": "1201",
+      "meetings": [
+        {"weekday": 3, "periods": [1, 2], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "location": "1201", "campus": "west"},
+        {"weekday": 5, "periods": [6, 7], "weeks": [8, 10, 11, 12, 13, 14, 15], "location": "1201", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "BIOETH-001",
+      "course_code": "BIOETH001",
+      "class_code": "01",
+      "course_name": "生命伦理学",
+      "teacher": "王高峰",
+      "credits": 2,
+      "hours": 40,
+      "course_type": "general",
+      "capacity": 100,
+      "selected": 70,
+      "campus": "west",
+      "location": "3A102",
+      "meetings": [
+        {"weekday": 2, "periods": [3, 4, 5], "weeks": [8, 11, 12, 13, 14], "location": "3A102", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": true,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "MATHMODEL-001",
+      "course_code": "MATHMODEL001",
+      "class_code": "01",
+      "course_name": "数学建模",
+      "teacher": "陈仁杰,刘雨萌",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "required",
+      "capacity": 120,
+      "selected": 90,
+      "campus": "west",
+      "location": "5202",
+      "meetings": [
+        {"weekday": 3, "periods": [3, 4, 5], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "location": "5202", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "NUMANALYSIS-001",
+      "course_code": "NUM001",
+      "class_code": "01",
+      "course_name": "数值分析",
+      "teacher": "徐岩,夏银华",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "required",
+      "capacity": 120,
+      "selected": 91,
+      "campus": "west",
+      "location": "1201",
+      "meetings": [
+        {"weekday": 4, "periods": [3, 4, 5], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "location": "1201", "campus": "west"},
+        {"weekday": 2, "periods": [8, 9], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12], "location": "1201", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "DLBASE-001",
+      "course_code": "AI101",
+      "class_code": "01",
+      "course_name": "深度学习基础",
+      "teacher": "王文杰,冯福利",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "interest",
+      "capacity": 80,
+      "selected": 80,
+      "campus": "west",
+      "location": "3C203",
+      "meetings": [
+        {"weekday": 1, "periods": [8, 9, 10], "weeks": [1, 2, 3, 4, 5, 7, 8, 9, 11, 12], "location": "3C203", "campus": "west"},
+        {"weekday": 1, "periods": [11, 12, 13], "weeks": [1, 2, 3, 4, 5, 7, 8, 9, 11, 12], "location": "西区电一楼机房1厅", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "BIGDATA-001",
+      "course_code": "AI201",
+      "class_code": "01",
+      "course_name": "大数据智能分析理论与方法",
+      "teacher": "李宜福",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "interest",
+      "capacity": 100,
+      "selected": 60,
+      "campus": "west",
+      "location": "2305",
+      "meetings": [
+        {"weekday": 4, "periods": [8, 9, 10], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "location": "2305", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    },
+    {
+      "id": "GEODL-001",
+      "course_code": "AI301",
+      "class_code": "01",
+      "course_name": "几何深度学习",
+      "teacher": "傅孝明",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "interest",
+      "capacity": 60,
+      "selected": 50,
+      "campus": "west",
+      "location": "2106",
+      "meetings": [
+        {"weekday": 5, "periods": [6, 7], "weeks": [8], "location": "2106", "campus": "west"},
+        {"weekday": 2, "periods": [11, 12], "weeks": [7, 9, 10, 14, 15], "location": "2106", "campus": "west"},
+        {"weekday": 3, "periods": [11, 12], "weeks": [7, 9, 10, 14, 15], "location": "2106", "campus": "west"}
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "ocr",
+      "confidence": "medium"
+    }
+  ],
+  "candidate_courses": [
+    {
+      "id": "FINREQ-ALT-01",
+      "course_code": "FIN2001",
+      "class_code": "01",
+      "course_name": "金融计量学",
+      "teacher": "赵老师",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "required",
+      "capacity": 100,
+      "selected": 70,
+      "campus": "west",
+      "location": "3B204",
+      "meetings": [
+        {"weekday": 5, "periods": [3, 4], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "location": "3B204", "campus": "west"}
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    },
+    {
+      "id": "MLFIN-01",
+      "course_code": "AI402",
+      "class_code": "01",
+      "course_name": "机器学习与金融应用",
+      "teacher": "钱老师",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "interest",
+      "capacity": 80,
+      "selected": 80,
+      "campus": "west",
+      "location": "3C205",
+      "meetings": [
+        {"weekday": 2, "periods": [8, 9], "weeks": [1, 2, 3, 4, 5, 6, 7, 8], "location": "3C205", "campus": "west"}
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    },
+    {
+      "id": "HT-AI-01",
+      "course_code": "AI501",
+      "class_code": "01",
+      "course_name": "智能系统导论",
+      "teacher": "孙老师",
+      "credits": 2,
+      "hours": 40,
+      "course_type": "interest",
+      "capacity": 60,
+      "selected": 20,
+      "campus": "high_tech",
+      "location": "高新区1号楼101",
+      "meetings": [
+        {"weekday": 3, "periods": [6, 7], "weeks": [1, 2, 3, 4, 5, 6, 7, 8], "location": "高新区1号楼101", "campus": "high_tech"}
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    },
+    {
+      "id": "OPT-OPEN-01",
+      "course_code": "MATH450",
+      "class_code": "01",
+      "course_name": "优化方法",
+      "teacher": "周老师",
+      "credits": 3,
+      "hours": 60,
+      "course_type": "elective",
+      "capacity": 100,
+      "selected": 45,
+      "campus": "central",
+      "location": "中区教学楼201",
+      "meetings": [
+        {"weekday": 6, "periods": [3, 4, 5], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9], "location": "中区教学楼201", "campus": "central"}
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    },
+    {
+      "id": "MGMT-WEST-01",
+      "course_code": "MGMT330",
+      "class_code": "01",
+      "course_name": "管理决策分析",
+      "teacher": "吴老师",
+      "credits": 2,
+      "hours": 40,
+      "course_type": "interest",
+      "capacity": 100,
+      "selected": 30,
+      "campus": "west",
+      "location": "3A305",
+      "meetings": [
+        {"weekday": 6, "periods": [6, 7], "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9], "location": "3A305", "campus": "west"}
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    }
+  ],
+  "training_requirements": [
+    {
+      "id": "REQ-FIN2001",
+      "course_code": "FIN1001",
+      "course_name": "金融学基础",
+      "category": "专业必修",
+      "required": true,
+      "credits": 3,
+      "recommended_term": "1秋"
+    },
+    {
+      "id": "REQ-MATH-ELECTIVE",
+      "course_code": "MATH450",
+      "course_name": "优化方法",
+      "category": "数学与计算选修",
+      "required": false,
+      "credits": 3,
+      "recommended_term": "1秋"
+    }
+  ],
+  "substitution_relations": [
+    {
+      "source_course_code": "FIN1001",
+      "source_course_name": "金融学基础",
+      "target_course_code": "FIN2001",
+      "target_course_name": "金融计量学",
+      "relation": "advanced_substitution"
+    }
+  ],
+  "preferences": {
+    "directions": ["AI", "金融", "数学", "管理"],
+    "knowledge_points": ["机器学习", "优化", "金融应用"],
+    "target_courses": ["机器学习与金融应用", "优化方法"],
+    "preferred_teachers": ["钱老师"],
+    "avoid": []
+  },
+  "settings": {
+    "allow_conflicts": true,
+    "high_tech_adjacent_transfer": "ban",
+    "workload_policy": "warn_only",
+    "include_full_courses": true,
+    "heavy_credit_threshold": 24,
+    "max_rendered_versions": 10
+  }
+}

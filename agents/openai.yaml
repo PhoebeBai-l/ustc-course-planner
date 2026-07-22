@@ -1,0 +1,7 @@
+interface:
+  display_name: "USTC Course Planner"
+  short_description: "Rank and render USTC course timetables"
+  default_prompt: "Use $ustc-course-planner to recommend ranked USTC course timetable versions from my current schedule, training plan, substitutions, and course interests."
+
+policy:
+  allow_implicit_invocation: true
