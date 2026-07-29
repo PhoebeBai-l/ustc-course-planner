@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Rank supported courses without making a feasibility claim.",
+    "course_intents": [
+      {
+        "intent_id": "INT-INF-1",
+        "priority": "high",
+        "goal": "Build reliable learning foundations.",
+        "match_terms": [
+          "Reliable Learning Foundations",
+          "Robust Evaluation"
+        ],
+        "rationale": "These are the primary requested subjects.",
+        "evidence_refs": [
+          "request:preferences",
+          "request:target_credits"
+        ]
+      },
+      {
+        "intent_id": "INT-INF-2",
+        "priority": "medium",
+        "goal": "Add optimization if the solver permits it.",
+        "match_terms": [
+          "Applied Optimization"
+        ],
+        "rationale": "Optimization is a stated direction.",
+        "evidence_refs": [
+          "request:preferences",
+          "request:target_credits"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Rank grounded courses without claiming that the requested credit target is feasible.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-ce663ae692e8",
+        "priority": "must_consider",
+        "utility_score": 96,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches the reliable-learning foundation goal.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-ce663ae692e8"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-19a732067d2d",
+        "priority": "must_consider",
+        "utility_score": 92,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches the robust-evaluation goal.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-19a732067d2d"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-8e0a218f72e5",
+        "priority": "prefer",
+        "utility_score": 82,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the secondary optimization direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-8e0a218f72e5"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

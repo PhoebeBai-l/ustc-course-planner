@@ -26,6 +26,14 @@ import planner_core
 
 DAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 BANDS = {"上午": range(1, 6), "下午": range(6, 11), "晚上": range(11, 14)}
+CAMPUS_LABELS = {
+    "east": "东区",
+    "west": "西区",
+    "central": "中区",
+    "high_tech": "高新区",
+    "remote": "远端",
+    "unknown": "未知校区",
+}
 
 
 def main() -> int:
@@ -43,14 +51,28 @@ def main() -> int:
             print(f"ERROR: {error}")
         return 1
     recommendations = json.loads(Path(args.recommendations).read_text(encoding="utf-8"))
-    versions = recommendations.get("versions", [])
+    versions = recommendation_versions(recommendations)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = out_dir / "recommendation-summary.html"
+    summary_path.write_text(
+        render_recommendation_summary_html(recommendations, data=data),
+        encoding="utf-8",
+    )
+    print(f"Wrote {summary_path}")
     for index, version in enumerate(versions, start=1):
         html_path = out_dir / f"version-{index:03d}.html"
         png_path = out_dir / f"version-{index:03d}.png"
         schedule = build_schedule(data, version)
-        html_path.write_text(render_html(schedule, version, index), encoding="utf-8")
+        html_path.write_text(
+            render_html(
+                schedule,
+                version,
+                index,
+                llm_advisory=recommendations.get("llm_advisory"),
+            ),
+            encoding="utf-8",
+        )
         print(f"Wrote {html_path}")
         if args.with_png:
             render_png(schedule, version, png_path)
@@ -93,7 +115,856 @@ def build_schedule(data: dict[str, Any], version: dict[str, Any]) -> list[dict[s
     return blocks
 
 
-def render_html(schedule: list[dict[str, Any]], version: dict[str, Any], index: int) -> str:
+def recommendation_versions(recommendations: dict[str, Any]) -> list[dict[str, Any]]:
+    raw_versions = recommendations.get("versions", [])
+    if not isinstance(raw_versions, list):
+        return []
+    return [version for version in raw_versions if isinstance(version, dict)]
+
+
+def course_identity(course: dict[str, Any]) -> str:
+    course_id = str(course.get("id") or "").strip()
+    if course_id:
+        return f"id:{course_id}"
+    course_code = str(course.get("course_code") or "").strip()
+    class_code = str(course.get("class_code") or "").strip()
+    if course_code or class_code:
+        return f"class:{course_code}:{class_code}"
+    return (
+        "display:"
+        + str(course.get("course_name") or "").strip()
+        + ":"
+        + str(course.get("teacher") or "").strip()
+    )
+
+
+def version_courses(version: dict[str, Any]) -> list[dict[str, Any]]:
+    raw_courses = version.get("courses", [])
+    if not isinstance(raw_courses, list):
+        return []
+    return deduplicate_courses(
+        course for course in raw_courses if isinstance(course, dict)
+    )
+
+
+def deduplicate_courses(courses: Any) -> list[dict[str, Any]]:
+    deduplicated: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for course in courses:
+        if not isinstance(course, dict):
+            continue
+        identity = course_identity(course)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        deduplicated.append(course)
+    return deduplicated
+
+
+def schedule_courses(schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return deduplicate_courses(
+        block.get("course")
+        for block in schedule
+        if isinstance(block, dict)
+    )
+
+
+def version_total_credits(
+    version: dict[str, Any],
+    courses: list[dict[str, Any]],
+) -> float:
+    """Return explicit total credits or deterministically sum unique courses."""
+    if version.get("total_credits") is not None:
+        return planner_core._numeric(version.get("total_credits"))
+    return sum(
+        planner_core._numeric(course.get("credits"))
+        for course in deduplicate_courses(courses)
+    )
+
+
+def version_added_credits(version: dict[str, Any]) -> float:
+    """Return credits contributed by this version's newly selected courses."""
+    return sum(
+        planner_core._numeric(course.get("credits"))
+        for course in version_courses(version)
+    )
+
+
+def version_comparison_metrics(
+    version: dict[str, Any],
+    existing_courses: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    existing = deduplicate_courses(existing_courses or [])
+    added = version_courses(version)
+    all_courses = deduplicate_courses([*existing, *added])
+
+    conflicts = version.get("conflicts")
+    if not isinstance(conflicts, list):
+        conflicts = planner_core.introduced_conflicts(existing, added)
+    conflicts = [conflict for conflict in conflicts if isinstance(conflict, dict)]
+
+    if version.get("conflict_units") is None:
+        conflict_units = sum(
+            planner_core._numeric(conflict.get("week_period_units"))
+            for conflict in conflicts
+        )
+    else:
+        conflict_units = planner_core._numeric(version.get("conflict_units"))
+
+    if version.get("max_simultaneous_overlaps") is None:
+        max_simultaneous_overlaps = fallback_max_simultaneous_overlaps(
+            existing,
+            added,
+        )
+    else:
+        max_simultaneous_overlaps = max(
+            0,
+            int(planner_core._numeric(version.get("max_simultaneous_overlaps"))),
+        )
+
+    teaching_days = sorted(course_weekdays(all_courses))
+    free_days = [weekday for weekday in range(1, 8) if weekday not in teaching_days]
+    campuses = course_campuses(all_courses)
+    return {
+        "total_credits": version_total_credits(version, all_courses),
+        "added_credits": version_added_credits(version),
+        "added_course_count": len(added),
+        "score": planner_core._numeric(version.get("score")),
+        "conflict_units": conflict_units,
+        "max_simultaneous_overlaps": max_simultaneous_overlaps,
+        "campuses": campuses,
+        "teaching_days": teaching_days,
+        "free_days": free_days,
+        "courses": added,
+        "workload_warning": (
+            version.get("workload_warning")
+            if isinstance(version.get("workload_warning"), dict)
+            else None
+        ),
+        "campus_warnings": [
+            warning
+            for warning in (
+                version.get("campus_warnings")
+                if isinstance(version.get("campus_warnings"), list)
+                else []
+            )
+            if isinstance(warning, dict)
+        ],
+    }
+
+
+def fallback_max_simultaneous_overlaps(
+    existing_courses: list[dict[str, Any]],
+    selected_courses: list[dict[str, Any]],
+) -> int:
+    existing_slots = course_slots(existing_courses)
+    selected_slots = course_slots(selected_courses)
+    maximum = 0
+    for slot, selected_ids in selected_slots.items():
+        fixed_ids = existing_slots.get(slot, set())
+        total_count = len(fixed_ids | selected_ids)
+        introduced = max(0, total_count - max(1, len(fixed_ids)))
+        maximum = max(maximum, introduced)
+    return maximum
+
+
+def course_slots(
+    courses: list[dict[str, Any]],
+) -> dict[tuple[int, int, int], set[str]]:
+    slots: dict[tuple[int, int, int], set[str]] = {}
+    for course in courses:
+        identity = course_identity(course)
+        meetings = course.get("meetings", [])
+        if not isinstance(meetings, list):
+            continue
+        for meeting in meetings:
+            if not isinstance(meeting, dict):
+                continue
+            try:
+                weekday = int(meeting.get("weekday", 0))
+            except (TypeError, ValueError):
+                continue
+            weeks = meeting.get("weeks", [])
+            periods = meeting.get("periods", [])
+            if not isinstance(weeks, list) or not isinstance(periods, list):
+                continue
+            for week in weeks:
+                for period in periods:
+                    try:
+                        slot = (weekday, int(week), int(period))
+                    except (TypeError, ValueError):
+                        continue
+                    slots.setdefault(slot, set()).add(identity)
+    return slots
+
+
+def course_weekdays(courses: list[dict[str, Any]]) -> set[int]:
+    weekdays: set[int] = set()
+    for course in courses:
+        meetings = course.get("meetings", [])
+        if not isinstance(meetings, list):
+            continue
+        for meeting in meetings:
+            if not isinstance(meeting, dict):
+                continue
+            try:
+                weekday = int(meeting.get("weekday", 0))
+            except (TypeError, ValueError):
+                continue
+            if 1 <= weekday <= 7:
+                weekdays.add(weekday)
+    return weekdays
+
+
+def course_campuses(courses: list[dict[str, Any]]) -> list[str]:
+    campuses: set[str] = set()
+    for course in courses:
+        raw_course_campus = str(course.get("campus") or "").strip()
+        if raw_course_campus:
+            campuses.add(raw_course_campus)
+        meetings = course.get("meetings", [])
+        if not isinstance(meetings, list):
+            continue
+        for meeting in meetings:
+            if not isinstance(meeting, dict):
+                continue
+            raw_meeting_campus = str(meeting.get("campus") or "").strip()
+            if raw_meeting_campus:
+                campuses.add(raw_meeting_campus)
+    campus_order = {campus: index for index, campus in enumerate(CAMPUS_LABELS)}
+    return sorted(
+        campuses,
+        key=lambda campus: (campus_order.get(campus, len(campus_order)), campus),
+    )
+
+
+def render_version_summary(schedule: list[dict[str, Any]], version: dict[str, Any]) -> str:
+    total_credits = version_total_credits(version, schedule_courses(schedule))
+    added_credits = version_added_credits(version)
+
+    parts = [
+        f"总学分：{format_number(total_credits)}",
+        f"新增课程学分：{format_number(added_credits)}",
+        f"新增课程：{len(version.get('courses', []))} 门",
+        f"确定性基础分（越高越优）：{format_number(version.get('score', 0))}",
+    ]
+    constraints = version.get("constraints_summary")
+    if isinstance(constraints, dict):
+        target = constraints.get("target_credits")
+        if isinstance(target, dict) and target.get("min") is not None and target.get("max") is not None:
+            parts.append(
+                "目标总学分（含已有课程）："
+                f"{format_number(target.get('min'))}–{format_number(target.get('max'))}"
+            )
+        if isinstance(constraints.get("satisfied"), dict):
+            parts.append("硬约束：已满足")
+
+    boundary = version.get("search_boundary")
+    if isinstance(boundary, dict):
+        if boundary.get("optimality_guaranteed") is True:
+            parts.append("搜索边界：声明范围内最优")
+        elif boundary.get("search_truncated") is True:
+            parts.append("搜索边界：已截断，结果不保证全局最优")
+        else:
+            parts.append("搜索边界：有界搜索")
+    else:
+        parts.append("兼容推荐模式")
+    ranking = version.get("ranking_breakdown")
+    if isinstance(ranking, dict):
+        parts.extend(
+            [
+                "LLM must_consider_count："
+                f"{format_number(ranking.get('must_consider_count', 0))}",
+                f"LLM prefer_count：{format_number(ranking.get('prefer_count', 0))}",
+                f"LLM utility_sum：{format_number(ranking.get('utility_sum', 0))}",
+                "LLM preferred_credit_distance："
+                f"{format_number(ranking.get('preferred_credit_distance', 0))}",
+                f"排序策略：{str(version.get('ranking_policy') or '')}",
+                "版本顺序由完整排序元组决定；确定性基础分只是后置指标。",
+            ]
+        )
+    return " · ".join(html.escape(part) for part in parts)
+
+
+def format_number(value: Any) -> str:
+    numeric = planner_core._numeric(value)
+    return str(int(numeric)) if numeric.is_integer() else f"{numeric:g}"
+
+
+def format_weekdays(weekdays: list[int]) -> str:
+    return "、".join(
+        DAYS[weekday - 1]
+        for weekday in weekdays
+        if 1 <= weekday <= len(DAYS)
+    ) or "无"
+
+
+def format_campuses(campuses: list[str]) -> str:
+    return "、".join(
+        CAMPUS_LABELS.get(campus, campus)
+        for campus in campuses
+    ) or "未提供"
+
+
+def render_compact_course_list(courses: list[dict[str, Any]]) -> str:
+    if not courses:
+        return '<p class="empty">无</p>'
+    items = []
+    for course in courses:
+        course_name = str(
+            course.get("course_name")
+            or course.get("course_code")
+            or course.get("id")
+            or "未命名课程"
+        )
+        teacher = str(course.get("teacher") or "教师未提供")
+        items.append(
+            '<li class="course-list-item">'
+            f'<span class="course-list-name">{html.escape(course_name)}</span>'
+            f'<span class="course-list-teacher">{html.escape(teacher)}</span>'
+            "</li>"
+        )
+    return '<ul class="course-list">' + "".join(items) + "</ul>"
+
+
+def version_search_truncated(
+    version: dict[str, Any],
+    global_search_truncated: bool,
+) -> bool:
+    for field in ("search_boundary", "truncation"):
+        value = version.get(field)
+        if isinstance(value, dict) and value.get("search_truncated") is not None:
+            return bool(value.get("search_truncated"))
+    return global_search_truncated
+
+
+def render_version_warnings(
+    metrics: dict[str, Any],
+    *,
+    search_truncated: bool,
+) -> str:
+    warning_items: list[str] = []
+    workload = metrics.get("workload_warning")
+    if isinstance(workload, dict):
+        message = str(workload.get("message") or "总学分较高，请人工评估课业负担。")
+        warning_items.append(
+            "<li><strong>工作量：</strong>"
+            + html.escape(message)
+            + "</li>"
+        )
+    for warning in metrics.get("campus_warnings", []):
+        message = str(warning.get("message") or "存在需要人工确认的校区衔接提醒。")
+        warning_items.append(
+            "<li><strong>校区：</strong>"
+            + html.escape(message)
+            + "</li>"
+        )
+    if search_truncated:
+        warning_items.append(
+            "<li><strong>搜索：</strong>搜索已截断，本版不保证全局最优。</li>"
+        )
+    if not warning_items:
+        return '<p class="empty">无工作量、校区或搜索截断警告。</p>'
+    return '<ul class="warning-list">' + "".join(warning_items) + "</ul>"
+
+
+def render_version_comparison(
+    versions: list[dict[str, Any]],
+    *,
+    existing_courses: list[dict[str, Any]],
+    global_search_truncated: bool,
+) -> tuple[str, str]:
+    if not versions:
+        return (
+            '<p class="empty">无。当前没有可行课表版本。</p>',
+            (
+                '<section class="card diagnostic-only">'
+                "<h2>版本对比</h2>"
+                "<p>当前没有可链接的课表版本；请依据上方诊断原因和放宽建议人工调整输入。</p>"
+                "</section>"
+            ),
+        )
+
+    course_lists = [version_courses(version) for version in versions]
+    course_maps = [
+        {course_identity(course): course for course in courses}
+        for courses in course_lists
+    ]
+    course_id_sets = [set(course_map) for course_map in course_maps]
+    common_ids = set.intersection(*course_id_sets)
+    common_courses = [
+        course
+        for course in course_lists[0]
+        if course_identity(course) in common_ids
+    ]
+    common_html = render_compact_course_list(common_courses)
+
+    base_ids = course_id_sets[0]
+    base_map = course_maps[0]
+    cards: list[str] = []
+    for index, (version, courses, course_map, course_ids) in enumerate(
+        zip(versions, course_lists, course_maps, course_id_sets),
+        start=1,
+    ):
+        other_ids: set[str] = set()
+        for other_index, other_set in enumerate(course_id_sets):
+            if other_index != index - 1:
+                other_ids.update(other_set)
+        unique_courses = [
+            course
+            for course in courses
+            if course_identity(course) not in other_ids
+        ]
+        if index == 1:
+            added_relative = []
+            removed_relative = []
+            relative_note = '<p class="empty">基准版本</p>'
+        else:
+            added_relative = [
+                course
+                for course in courses
+                if course_identity(course) not in base_ids
+            ]
+            removed_relative = [
+                course
+                for identity, course in base_map.items()
+                if identity not in course_ids
+            ]
+            relative_note = ""
+
+        metrics = version_comparison_metrics(version, existing_courses)
+        metric_values = [
+            ("总学分", format_number(metrics["total_credits"])),
+            ("新增课程学分", format_number(metrics["added_credits"])),
+            ("新增课程数", f'{metrics["added_course_count"]} 门'),
+            ("确定性基础分（越高越优）", format_number(metrics["score"])),
+            ("冲突单元", format_number(metrics["conflict_units"])),
+            ("最大同时重叠", str(metrics["max_simultaneous_overlaps"])),
+            ("校区", format_campuses(metrics["campuses"])),
+            ("上课日", format_weekdays(metrics["teaching_days"])),
+            ("空闲日", format_weekdays(metrics["free_days"])),
+        ]
+        ranking = version.get("ranking_breakdown")
+        ranking_note = ""
+        if isinstance(ranking, dict):
+            metric_values.extend(
+                [
+                    (
+                        "LLM must_consider_count",
+                        format_number(ranking.get("must_consider_count", 0)),
+                    ),
+                    (
+                        "LLM prefer_count",
+                        format_number(ranking.get("prefer_count", 0)),
+                    ),
+                    (
+                        "LLM utility_sum",
+                        format_number(ranking.get("utility_sum", 0)),
+                    ),
+                    (
+                        "LLM preferred_credit_distance",
+                        format_number(ranking.get("preferred_credit_distance", 0)),
+                    ),
+                    (
+                        "排序策略",
+                        str(version.get("ranking_policy") or ""),
+                    ),
+                ]
+            )
+            ranking_note = (
+                '<p class="ranking-note">'
+                "LLM 模式下，版本顺序由完整排序元组决定；"
+                "确定性基础分只是后置指标。"
+                "</p>"
+            )
+        metric_html = "".join(
+            "<div>"
+            f"<dt>{html.escape(label)}</dt>"
+            f"<dd>{html.escape(value)}</dd>"
+            "</div>"
+            for label, value in metric_values
+        )
+        link_name = f"version-{index:03d}.html"
+        cards.append(
+            f"""
+<article class="version-card" data-version-index="{index:03d}">
+  <div class="version-heading">
+    <h3>版本 {index:03d}</h3>
+    <a href="{link_name}">打开详细交互课表</a>
+  </div>
+  <dl class="metric-grid">{metric_html}</dl>
+  {ranking_note}
+  <h4>本版全部新增课程</h4>
+  {render_compact_course_list(courses)}
+  <h4>本版独有课程</h4>
+  {render_compact_course_list(unique_courses)}
+  <div class="diff-grid">
+    <div><h4>相对版本 001 增加</h4>{relative_note or render_compact_course_list(added_relative)}</div>
+    <div><h4>相对版本 001 移除</h4>{relative_note or render_compact_course_list(removed_relative)}</div>
+  </div>
+  <h4>工作量、校区与搜索警告</h4>
+  {render_version_warnings(metrics, search_truncated=version_search_truncated(version, global_search_truncated))}
+</article>
+"""
+        )
+    return common_html, "".join(cards)
+
+
+def render_llm_advisory_html(
+    advisory: Any,
+    *,
+    version: dict[str, Any] | None = None,
+) -> str:
+    """Render attempted advisory metadata and strictly mapped course advice."""
+    if not isinstance(advisory, dict):
+        return ""
+
+    application_state = "applied" if advisory.get("applied") is True else "degraded"
+    application_label = "已应用" if application_state == "applied" else "已降级"
+    status = str(advisory.get("status") or application_state)
+    provider = str(
+        advisory.get("provider")
+        or advisory.get("provider_alias")
+        or ""
+    )
+    model = str(
+        advisory.get("model")
+        or advisory.get("model_alias")
+        or ""
+    )
+    ranking_policy = str(
+        advisory.get("ranking_policy")
+        or (
+            version.get("ranking_policy")
+            if isinstance(version, dict)
+            else ""
+        )
+        or ""
+    )
+    raw_reason_codes = advisory.get("reason_codes", [])
+    reason_codes = raw_reason_codes if isinstance(raw_reason_codes, list) else []
+    reason_code_items = "".join(
+        f"<li><code>{html.escape(str(reason_code))}</code></li>"
+        for reason_code in reason_codes
+    )
+    course_advice_html = render_selected_course_advice(version, advisory)
+    return (
+        '<section class="card llm-advisory" '
+        f'data-llm-advisory-state="{html.escape(application_state)}" '
+        'style="margin-top:18px;padding:18px;border:1px solid #cbd5e1;'
+        'border-radius:10px;background:#fff">'
+        "<h2>LLM 建议</h2>"
+        '<dl class="summary-grid" style="display:grid;grid-template-columns:180px 1fr;gap:8px 14px">'
+        f"<dt>应用状态</dt><dd>{html.escape(application_label)}"
+        f"（<code>{html.escape(status)}</code>）</dd>"
+        f"<dt>Provider 别名</dt><dd><code>{html.escape(provider)}</code></dd>"
+        f"<dt>Model 别名</dt><dd><code>{html.escape(model)}</code></dd>"
+        f"<dt>排序策略</dt><dd><code>{html.escape(ranking_policy)}</code></dd>"
+        "</dl>"
+        "<h3>原因码</h3>"
+        '<ul class="diagnostic-list">'
+        f'{reason_code_items or "<li><span>无</span></li>"}'
+        "</ul>"
+        f"{course_advice_html}"
+        "</section>"
+    )
+
+
+def render_selected_course_advice(
+    version: dict[str, Any] | None,
+    advisory: dict[str, Any],
+) -> str:
+    """Render selected-course advice, or every mapped item on the summary."""
+    raw_mapping = advisory.get("advice_by_course_id")
+    if not isinstance(raw_mapping, dict):
+        return ""
+
+    courses = (
+        version_courses(version)
+        if isinstance(version, dict)
+        else [
+            {"id": course_id, "course_name": course_id}
+            for course_id in sorted(raw_mapping)
+        ]
+    )
+    cards: list[str] = []
+    for course in courses:
+        course_id = str(course.get("id") or "")
+        advice = raw_mapping.get(course_id)
+        if not isinstance(advice, dict):
+            continue
+        course_name = str(
+            course.get("course_name")
+            or course.get("course_code")
+            or course_id
+            or "未命名课程"
+        )
+        priority = str(advice.get("priority") or "")
+        raw_utility_score = advice.get("utility_score")
+        utility_score = (
+            ""
+            if raw_utility_score is None
+            else str(raw_utility_score)
+        )
+        confidence = str(advice.get("confidence") or "")
+        raw_reasons = advice.get("reasons", [])
+        reasons = raw_reasons if isinstance(raw_reasons, list) else []
+        reason_items: list[str] = []
+        for reason in reasons:
+            if not isinstance(reason, dict):
+                continue
+            reason_type = html.escape(str(reason.get("type") or ""))
+            message = html.escape(str(reason.get("message") or ""))
+            raw_evidence_refs = reason.get("evidence_refs", [])
+            evidence_refs = (
+                raw_evidence_refs
+                if isinstance(raw_evidence_refs, list)
+                else []
+            )
+            evidence_html = "、".join(
+                f"<code>{html.escape(str(reference))}</code>"
+                for reference in evidence_refs
+            ) or "无"
+            reason_items.append(
+                "<li>"
+                f"<div><code>{reason_type}</code> <span>{message}</span></div>"
+                f"<div><strong>证据：</strong>{evidence_html}</div>"
+                "</li>"
+            )
+        cards.append(
+            '<article class="llm-course-advice" '
+            f'data-course-id="{html.escape(course_id)}" '
+            'style="margin-top:12px;padding:12px;border:1px solid #dbe4ee;'
+            'border-radius:8px;background:#f8fafc">'
+            f"<h4>{html.escape(course_name)} "
+            f"<code>{html.escape(course_id)}</code></h4>"
+            '<dl class="summary-grid" style="display:grid;grid-template-columns:180px 1fr;gap:8px 14px">'
+            f"<dt>优先级</dt><dd><code>{html.escape(priority)}</code></dd>"
+            f"<dt>效用分</dt><dd>{html.escape(utility_score)}</dd>"
+            f"<dt>置信度</dt><dd><code>{html.escape(confidence)}</code></dd>"
+            "</dl>"
+            "<h5>建议理由</h5>"
+            '<ul class="diagnostic-list">'
+            f'{("".join(reason_items)) or "<li><span>无</span></li>"}'
+            "</ul>"
+            "</article>"
+        )
+    if not cards:
+        return ""
+    return "<h3>入选课程建议</h3>" + "".join(cards)
+
+
+def render_recommendation_summary_html(
+    recommendations: dict[str, Any],
+    audit: dict[str, Any] | None = None,
+    *,
+    data: dict[str, Any] | None = None,
+) -> str:
+    versions = recommendation_versions(recommendations)
+    feasibility = recommendations.get("feasibility", {})
+    if not isinstance(feasibility, dict):
+        feasibility = {}
+    status = str(
+        feasibility.get("status")
+        or ("feasible" if versions else "unknown_due_to_truncation")
+    )
+    status_labels = {
+        "feasible": "可行",
+        "infeasible": "不可行",
+        "unknown_due_to_truncation": "搜索已截断，尚不能判断可行性",
+    }
+    status_label = status_labels.get(status, status)
+
+    reason_labels = {
+        "search_truncated_before_feasibility_proven": "搜索在证明可行性前已截断",
+        "must_include_exclude_conflict": "同一课程同时出现在必选和排除约束中",
+        "must_exclude_fixed_existing_course": "排除约束指向固定的已有课程",
+        "must_include_unavailable": "必选课程在当前候选范围内不可用",
+        "allowed_campuses_filtered_candidates": "允许校区过滤掉了候选课程",
+        "avoid_time_windows_filtered_candidates": "避开时段过滤掉了候选课程",
+        "conflict_limit_pruned_combinations": "冲突上限淘汰了候选组合",
+        "same_course_section_exclusion": "同课不同课堂互斥淘汰了候选组合",
+        "target_credits_unreachable": "已有课程与当前候选无法达到最终学期总学分目标",
+        "no_feasible_schedule_found": "声明的搜索范围内没有找到可行课表",
+        "no_legacy_recommendation": "兼容推荐模式没有生成候选版本",
+    }
+    reason_codes = feasibility.get("reason_codes", [])
+    if not isinstance(reason_codes, list):
+        reason_codes = []
+    reason_items = "".join(
+        "<li><code>"
+        + html.escape(str(code))
+        + "</code><span>"
+        + html.escape(reason_labels.get(str(code), str(code)))
+        + "</span></li>"
+        for code in reason_codes
+    )
+
+    suggestions = feasibility.get("relaxation_suggestions", [])
+    if not isinstance(suggestions, list):
+        suggestions = []
+    suggestion_items = ""
+    for suggestion in suggestions:
+        if not isinstance(suggestion, dict):
+            continue
+        constraint = html.escape(str(suggestion.get("constraint", "")))
+        message = html.escape(str(suggestion.get("message", "")))
+        suggestion_items += f"<li><code>{constraint}</code><span>{message}</span></li>"
+
+    assessment = audit.get("assessment", {}) if isinstance(audit, dict) else {}
+    if not isinstance(assessment, dict):
+        assessment = {}
+    assessment_status = str(assessment.get("status") or "not_provided")
+    assessment_labels = {
+        "not_assessable": "不可评估：缺少有效培养要求",
+        "provisional": "暂定：有培养要求，但未提供成绩或已修课程",
+        "assessed": "已评估：已明确提供成绩或已修课程输入",
+        "not_provided": "本次渲染未提供培养方案审计文件",
+    }
+    needs_confirmation_count = assessment.get("needs_confirmation_count")
+    confirmation_text = (
+        "未提供"
+        if needs_confirmation_count is None
+        else str(needs_confirmation_count)
+    )
+    claim_ceiling = str(
+        assessment.get("claim_ceiling")
+        or "planning_aid_not_official_graduation_audit"
+    )
+
+    search_summary = recommendations.get("search_summary", {})
+    if not isinstance(search_summary, dict):
+        search_summary = {}
+    raw_truncated = search_summary.get("search_truncated")
+    truncated = raw_truncated is True
+    truncated_text = (
+        "是"
+        if raw_truncated is True
+        else "否"
+        if raw_truncated is False
+        else "未知"
+    )
+    compatibility_mode = bool(search_summary.get("compatibility_mode"))
+    existing_courses = (
+        [
+            course
+            for course in data.get("existing_courses", [])
+            if isinstance(course, dict)
+        ]
+        if isinstance(data, dict) and isinstance(data.get("existing_courses"), list)
+        else []
+    )
+    common_courses_html, version_cards_html = render_version_comparison(
+        versions,
+        existing_courses=existing_courses,
+        global_search_truncated=truncated,
+    )
+    boundary_warnings = []
+    if truncated:
+        boundary_warnings.append(
+            "<li><strong>搜索截断：</strong>候选预筛或搜索剪枝可能遗漏更高分课表，不能据此声称全局最优。</li>"
+        )
+    if compatibility_mode:
+        boundary_warnings.append(
+            "<li><strong>兼容推荐：</strong>当前结果来自旧兼容推荐路径，缺失指标由课程对象确定性计算。</li>"
+        )
+    boundary_warning_html = (
+        '<ul class="warning-list">' + "".join(boundary_warnings) + "</ul>"
+        if boundary_warnings
+        else '<p class="empty">无搜索截断或兼容模式警告。</p>'
+    )
+    advisory_html = render_llm_advisory_html(
+        recommendations.get("llm_advisory")
+    )
+    version_count = len(versions)
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>USTC 课表版本对比总览</title>
+<style>
+body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2937; background: #f5f7fb; }}
+main {{ max-width: 1180px; margin: 32px auto; padding: 0 18px 32px; }}
+h1 {{ margin-bottom: 8px; }}
+.lead {{ color: #475569; }}
+.card {{ margin-top: 18px; padding: 18px; border: 1px solid #d8e0ea; border-radius: 10px; background: white; }}
+.status {{ font-size: 22px; font-weight: 800; }}
+.summary-grid {{ display: grid; grid-template-columns: 180px 1fr; gap: 8px 14px; }}
+dt {{ color: #64748b; font-size: 13px; }}
+dd {{ margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }}
+ul {{ padding: 0; list-style: none; }}
+.diagnostic-list li {{ display: grid; grid-template-columns: minmax(220px, auto) 1fr; gap: 12px; margin-top: 8px; padding: 10px; background: #f8fafc; border-radius: 6px; }}
+code {{ overflow-wrap: anywhere; color: #0f4c81; }}
+.boundary {{ color: #9f1239; font-weight: 650; }}
+.version-card {{ margin-top: 18px; padding: 18px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .05); }}
+.version-heading {{ display: flex; align-items: center; justify-content: space-between; gap: 16px; }}
+.version-heading h3 {{ margin: 0; }}
+.version-heading a {{ display: inline-flex; padding: 8px 12px; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 750; text-decoration: none; }}
+.metric-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }}
+.metric-grid > div {{ min-width: 0; padding: 10px; border-radius: 7px; background: #f8fafc; }}
+.course-list {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }}
+.course-list-item {{ display: inline-flex; gap: 6px; align-items: baseline; max-width: 100%; padding: 7px 9px; border: 1px solid #dbe4ee; border-radius: 999px; background: #f8fafc; }}
+.course-list-name {{ font-weight: 750; overflow-wrap: anywhere; }}
+.course-list-teacher {{ color: #64748b; font-size: 13px; overflow-wrap: anywhere; }}
+.course-list-teacher::before {{ content: "· "; }}
+.diff-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
+.warning-list {{ display: grid; gap: 8px; margin: 8px 0 0; }}
+.warning-list li {{ padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 7px; background: #fff7ed; overflow-wrap: anywhere; }}
+.empty {{ color: #64748b; }}
+.diagnostic-only {{ border-color: #fda4af; }}
+@media (max-width: 820px) {{
+  .metric-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .diff-grid {{ grid-template-columns: 1fr; }}
+  .diagnostic-list li {{ grid-template-columns: 1fr; }}
+}}
+</style>
+</head>
+<body>
+<main>
+<h1>课表版本对比总览</h1>
+<p class="lead">这是规划辅助结果，不是学校官方毕业审核，也不会自动修改或提交选课请求。</p>
+<section class="card">
+  <div class="status" data-feasibility-status="{html.escape(status)}">{html.escape(status_label)}</div>
+  <dl class="summary-grid">
+    <dt>课表版本数</dt><dd>{version_count}</dd>
+    <dt>搜索是否截断</dt><dd>{truncated_text}</dd>
+  </dl>
+  <h2>搜索边界警告</h2>
+  {boundary_warning_html}
+  <h2>诊断原因</h2>
+  <ul class="diagnostic-list">{reason_items or '<li><span>无</span><span>已找到满足声明约束的课表版本。</span></li>'}</ul>
+  <h2>可考虑放宽的已声明约束</h2>
+  <ul class="diagnostic-list">{suggestion_items or '<li><span>无</span><span>系统不会自动更改用户约束。</span></li>'}</ul>
+</section>{advisory_html}
+<section class="card">
+  <h2>培养方案审计可信度</h2>
+  <dl class="summary-grid">
+    <dt>状态</dt><dd data-assessment-status="{html.escape(assessment_status)}">{html.escape(assessment_labels.get(assessment_status, assessment_status))}</dd>
+    <dt>待确认项</dt><dd>{html.escape(confirmation_text)}</dd>
+    <dt>结论上限</dt><dd><code>{html.escape(claim_ceiling)}</code></dd>
+  </dl>
+  <p class="boundary">培养要求之间的学分按独立要求计算；跨要求复用仍需学校规则或人工确认。</p>
+</section>
+<section class="card">
+  <h2>所有版本共有课程</h2>
+  {common_courses_html}
+</section>
+<section class="card">
+  <h2>版本指标与课程差异</h2>
+  {version_cards_html}
+</section>
+</main>
+</body>
+</html>
+"""
+
+
+def render_html(
+    schedule: list[dict[str, Any]],
+    version: dict[str, Any],
+    index: int,
+    llm_advisory: dict[str, Any] | None = None,
+) -> str:
     cells = []
     for day_index, day_name in enumerate(DAYS, start=1):
         for period in range(1, 14):
@@ -115,9 +986,22 @@ def render_html(schedule: list[dict[str, Any]], version: dict[str, Any], index: 
     blocks = [render_html_block(block) for block in schedule]
     detail_rows = render_course_detail_rows(schedule)
     first_detail = first_course_detail(schedule)
+    advisory_html = render_llm_advisory_html(
+        llm_advisory,
+        version=version,
+    )
     conflict_items = "\n".join(
-        f"<li><strong>{html.escape(conflict.get('left_course_name', ''))} / {html.escape(conflict.get('right_course_name', ''))}</strong><span>星期{conflict.get('weekday')} · 周{conflict.get('weeks')} · 第{conflict.get('periods')}节</span></li>"
+        "<li><strong>"
+        + html.escape(str(conflict.get("left_course_name", "")))
+        + " / "
+        + html.escape(str(conflict.get("right_course_name", "")))
+        + "</strong><span>"
+        + html.escape(
+            f"星期{conflict.get('weekday')} · 周{conflict.get('weeks')} · 第{conflict.get('periods')}节"
+        )
+        + "</span></li>"
         for conflict in version.get("conflicts", [])
+        if isinstance(conflict, dict)
     )
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -175,7 +1059,7 @@ li {{ margin: 4px 0; }}
 <body>
 <main>
 <h1>推荐课表 Version {index}</h1>
-<div class="summary">总分：{version.get("score", 0)} · 课程数：{len(version.get("courses", []))}</div>
+<div class="summary">{render_version_summary(schedule, version)}</div>{advisory_html}
 <div class="grid">
 {''.join(day_headers)}
 {''.join(band_labels)}
@@ -262,7 +1146,7 @@ def render_html_block(block: dict[str, Any]) -> str:
     period_text = ",".join(map(str, periods))
     location = display_location(meeting, course)
     return f"""
-<button type="button" class="{html.escape(' '.join(classes))}" data-course-id="{html.escape(course_id)}" onclick="selectCourse('{js_escape(course_id)}')" style="grid-column:{weekday + 2};grid-row:{row_start}/{row_end};" title="{html.escape(course_title(course))}" aria-label="{html.escape(course_title(course))}">
+<button type="button" class="{html.escape(' '.join(classes))}" data-course-id="{html.escape(course_id)}" onclick="selectCourse(this.dataset.courseId)" style="grid-column:{weekday + 2};grid-row:{row_start}/{row_end};" title="{html.escape(course_title(course))}" aria-label="{html.escape(course_title(course))}">
   <div class="course-title">{html.escape(str(course.get("course_name", "")))}</div>
   <div class="course-teacher">{html.escape(teacher)}</div>
   <div class="course-meta-row">
@@ -313,7 +1197,7 @@ def render_course_detail_row(index: int, course: dict[str, Any]) -> str:
     }
     attr_text = " ".join(f'{name}="{html.escape(value)}"' for name, value in attrs.items())
     td_text = "".join(f"<td>{html.escape(value)}</td>" for value in cells)
-    return f"<tr {attr_text} onclick=\"selectCourse('{js_escape(course_id)}')\">{td_text}</tr>"
+    return f'<tr {attr_text} onclick="selectCourse(this.dataset.courseId)">{td_text}</tr>'
 
 
 def first_course_detail(schedule: list[dict[str, Any]]) -> dict[str, str]:
@@ -368,10 +1252,6 @@ def display_location(meeting: dict[str, Any], course: dict[str, Any]) -> str:
     if raw_location.startswith(campus_label):
         return raw_location
     return f"{campus_label} {raw_location}".strip()
-
-
-def js_escape(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("'", "\\'")
 
 
 def render_png(schedule: list[dict[str, Any]], version: dict[str, Any], path: Path) -> None:

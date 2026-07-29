@@ -1,0 +1,22 @@
+requirements:
+  - id: TR-COURSE
+    requirement_type: course
+    course_code: SYN1001
+    course_name: 合成必修课程
+    required: true
+    required_credits: 2
+    recommended_term: 1
+  - id: TR-GROUP
+    requirement_type: group
+    course_codes: [SYN1002, SYN1003]
+    course_name: 合成课程组
+    required: false
+    required_credits: 2
+    required_by_term: 2
+  - id: TR-BUCKET
+    requirement_type: credit_bucket
+    course_codes: [SYN1003, SYN1004]
+    course_name: 合成学分桶
+    required: false
+    required_credits: 2
+    required_by_term: 4

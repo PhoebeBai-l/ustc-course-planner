@@ -1,0 +1,6 @@
+substitution_relations:
+  - source_course_code: FIN1001
+    target_course_code: FIN2001
+    source: synthetic-fixture
+    confidence: high
+    confirmed_by_user: false

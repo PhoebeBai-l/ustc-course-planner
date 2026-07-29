@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "status": "advised",
+  "strategy_summary": "Prioritize core methods; feasibility remains owned by the deterministic solver.",
+  "course_intents": [
+    {
+      "intent_id": "INT-CONSTRAINED",
+      "priority": "high",
+      "goal": "Cover the synthetic core and reliable learning methods.",
+      "match_terms": [
+        "synthetic data foundations",
+        "reliable machine learning"
+      ],
+      "rationale": "The plan and preferences support these subjects.",
+      "evidence_refs": [
+        "request:preferences",
+        "audit:TR-SYN-CORE"
+      ]
+    }
+  ]
+}

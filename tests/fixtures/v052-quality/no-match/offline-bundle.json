@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Search the bounded catalog for the requested synthetic subject.",
+    "course_intents": [
+      {
+        "intent_id": "INT-NOM-1",
+        "priority": "high",
+        "goal": "Study synthetic exoplanet field methods.",
+        "match_terms": [
+          "Synthetic Exoplanet Field Methods",
+          "spectral mineral cartography"
+        ],
+        "rationale": "These are the requested subject terms.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "insufficient_evidence",
+    "strategy_summary": "No bounded catalog candidate supports the requested subject.",
+    "course_preferences": []
+  }
+}

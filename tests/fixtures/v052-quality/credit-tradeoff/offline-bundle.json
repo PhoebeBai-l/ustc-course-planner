@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Preserve the primary reliable-learning direction before the secondary goal.",
+    "course_intents": [
+      {
+        "intent_id": "INT-TRA-1",
+        "priority": "high",
+        "goal": "Gain reliable learning practice.",
+        "match_terms": [
+          "Robust Learning Lab",
+          "Reliable Learning Practice"
+        ],
+        "rationale": "Reliable learning is the primary direction.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      },
+      {
+        "intent_id": "INT-TRA-2",
+        "priority": "medium",
+        "goal": "Add applied optimization.",
+        "match_terms": [
+          "Applied Optimization"
+        ],
+        "rationale": "Optimization is the secondary direction.",
+        "evidence_refs": [
+          "request:preferences",
+          "request:target_credits"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Choose one reliable-learning practice and then the secondary optimization goal.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-a1724f743e5d",
+        "priority": "must_consider",
+        "utility_score": 95,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the primary reliable-learning direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-a1724f743e5d"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-325c669250ed",
+        "priority": "must_consider",
+        "utility_score": 94,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Provides an equivalent route to the primary direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-325c669250ed"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-e00ca9ad8366",
+        "priority": "prefer",
+        "utility_score": 84,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the stated secondary optimization direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-e00ca9ad8366"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

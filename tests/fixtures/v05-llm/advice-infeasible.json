@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "status": "advised",
+  "strategy_summary": "Rank supported groups without claiming that the requested credit target is feasible.",
+  "course_preferences": [
+    {
+      "catalog_ref": "CAT-54a234240ff5",
+      "priority": "must_consider",
+      "utility_score": 96,
+      "confidence": "high",
+      "reasons": [
+        {
+          "type": "degree_progress",
+          "message": "Supports the required synthetic core.",
+          "evidence_refs": [
+            "audit:TR-SYN-CORE",
+            "catalog:CAT-54a234240ff5"
+          ]
+        }
+      ]
+    },
+    {
+      "catalog_ref": "CAT-c71f90158311",
+      "priority": "prefer",
+      "utility_score": 84,
+      "confidence": "high",
+      "reasons": [
+        {
+          "type": "intent_alignment",
+          "message": "Supports the reliable-learning goal.",
+          "evidence_refs": [
+            "request:preferences",
+            "catalog:CAT-c71f90158311"
+          ]
+        }
+      ]
+    }
+  ]
+}

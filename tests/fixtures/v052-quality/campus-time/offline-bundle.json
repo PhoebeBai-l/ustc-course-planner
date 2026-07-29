@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Rank relevant subjects while preserving campus and time constraints for the solver.",
+    "course_intents": [
+      {
+        "intent_id": "INT-CMP-1",
+        "priority": "high",
+        "goal": "Study causal reliability.",
+        "match_terms": [
+          "Causal Reliability Lab",
+          "Robust Evaluation Clinic"
+        ],
+        "rationale": "These subjects most directly express the primary direction.",
+        "evidence_refs": [
+          "request:preferences",
+          "request:constraints_summary"
+        ]
+      },
+      {
+        "intent_id": "INT-CMP-2",
+        "priority": "medium",
+        "goal": "Use feasible applied validation and optimization alternatives.",
+        "match_terms": [
+          "Applied Validation Methods",
+          "Optimization Practice"
+        ],
+        "rationale": "The request also values practical validation and optimization.",
+        "evidence_refs": [
+          "request:preferences",
+          "request:constraints_summary"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Rank all grounded subjects while leaving campus and time filtering to the solver.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-9516961744c8",
+        "priority": "must_consider",
+        "utility_score": 96,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Most directly matches the causal-reliability goal.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-9516961744c8"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-8493d1104184",
+        "priority": "must_consider",
+        "utility_score": 94,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Most directly matches robust evaluation.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-8493d1104184"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-3ae63e853651",
+        "priority": "prefer",
+        "utility_score": 82,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Provides a grounded validation alternative.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-3ae63e853651"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-0c2c32537b36",
+        "priority": "prefer",
+        "utility_score": 78,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the secondary optimization direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-0c2c32537b36"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+id,requirement_type,course_code,course_codes,course_name,required,required_credits,recommended_term,required_by_term
+TR-COURSE,course,SYN1001,,合成必修课程,true,2,1,
+TR-GROUP,group,,SYN1002;SYN1003,合成课程组,false,2,,2
+TR-BUCKET,credit_bucket,,SYN1003;SYN1004,合成学分桶,false,2,,4

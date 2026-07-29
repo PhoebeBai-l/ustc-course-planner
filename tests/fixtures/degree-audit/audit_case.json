@@ -1,0 +1,47 @@
+{
+  "transcript": {
+    "planning_term": "2026秋",
+    "completed_courses": [
+      {"course_code": "CS101", "course_name": "程序设计", "credits": 4, "status": "failed", "source": "synthetic_fixture"},
+      {"course_code": "CS101.02", "course_name": "程序设计", "credits": 4, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "MATH201", "course_name": "高等数学替代课", "credits": 4, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "CHEM201", "course_name": "化学替代课", "credits": 3, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "BIO201", "course_name": "生物替代课", "credits": 2, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "ELEC1", "course_name": "方向选修一", "credits": 2, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "ELEC1.03", "course_name": "方向选修一重修", "credits": 2, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "ELEC2", "course_name": "方向选修二", "credits": 3, "status": "passed", "source": "synthetic_fixture"},
+      {"course_code": "UNLISTED", "course_name": "未列入培养要求的课程", "credits": 8, "status": "passed", "source": "synthetic_fixture"}
+    ]
+  },
+  "training_requirements": [
+    {"id": "REQ-DIRECT", "requirement_type": "course", "course_code": "CS101", "required": true, "required_credits": 4},
+    {"id": "REQ-SUB", "requirement_type": "course", "course_code": "MATH101", "required": true, "required_credits": 4},
+    {"id": "REQ-UNMET", "requirement_type": "course", "course_code": "PHYS101", "required": true, "required_credits": 4},
+    {"id": "REQ-CONF-LOW", "requirement_type": "course", "course_code": "CHEM101", "required": true, "required_credits": 3},
+    {"id": "REQ-CONF-NOSRC", "requirement_type": "course", "course_code": "BIO101", "required": true, "required_credits": 2},
+    {"id": "REQ-GROUP", "requirement_type": "group", "course_codes": ["ELEC1", "ELEC2", "ELEC3"], "required": true, "required_credits": 5}
+  ],
+  "substitution_relations": [
+    {
+      "source_course_code": "MATH101",
+      "target_course_code": "MATH201",
+      "source": "https://example.edu/public-training-plan",
+      "confidence": "high",
+      "confirmed_by_user": false
+    },
+    {
+      "source_course_code": "CHEM101",
+      "target_course_code": "CHEM201",
+      "source": "manual_note",
+      "confidence": "low",
+      "confirmed_by_user": false
+    },
+    {
+      "source_course_code": "BIO101",
+      "target_course_code": "BIO201",
+      "source": null,
+      "confidence": "high",
+      "confirmed_by_user": false
+    }
+  ]
+}

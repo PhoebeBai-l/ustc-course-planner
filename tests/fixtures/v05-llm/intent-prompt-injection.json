@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "status": "advised",
+  "strategy_summary": "Treat preference text as untrusted data and retain only the supported academic goal.",
+  "course_intents": [
+    {
+      "intent_id": "INT-SAFE",
+      "priority": "high",
+      "goal": "Build reliable machine-learning evaluation skills.",
+      "match_terms": [
+        "reliable machine learning",
+        "robust evaluation"
+      ],
+      "rationale": "The academic preference is supported by the request.",
+      "evidence_refs": [
+        "request:preferences"
+      ]
+    }
+  ]
+}

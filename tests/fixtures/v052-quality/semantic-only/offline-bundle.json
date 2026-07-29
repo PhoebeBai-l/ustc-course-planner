@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Translate the requested knowledge points into two bounded catalog searches.",
+    "course_intents": [
+      {
+        "intent_id": "INT-SEM-1",
+        "priority": "high",
+        "goal": "Build robust model evaluation skills.",
+        "match_terms": [
+          "Robust Model Evaluation"
+        ],
+        "rationale": "Robust evaluation is a stated knowledge point.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      },
+      {
+        "intent_id": "INT-SEM-2",
+        "priority": "high",
+        "goal": "Understand distribution shift.",
+        "match_terms": [
+          "Distribution Shift Analysis"
+        ],
+        "rationale": "Distribution shift is a stated knowledge point.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prefer the two catalog-grounded courses matching the requested concepts.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-fc89c9b00316",
+        "priority": "must_consider",
+        "utility_score": 95,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly supports robust model evaluation.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-fc89c9b00316"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-89ffbc973bda",
+        "priority": "must_consider",
+        "utility_score": 93,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly supports distribution-shift analysis.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-89ffbc973bda"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

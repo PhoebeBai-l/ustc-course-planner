@@ -1,0 +1,26 @@
+{
+  "existing_courses": [
+    {
+      "id": "EXIST-01",
+      "course_code": "EXIST1001",
+      "class_code": "01",
+      "course_name": "已有课程",
+      "teacher": "已有教师",
+      "credits": 3,
+      "hours": 48,
+      "campus": "west",
+      "location": "西区3A201",
+      "meetings": [
+        {
+          "weekday": 4,
+          "periods": [1, 2],
+          "weeks": [1, 2, 3],
+          "campus": "west",
+          "location": "西区3A201"
+        }
+      ],
+      "locked": true,
+      "replaceable": false
+    }
+  ]
+}

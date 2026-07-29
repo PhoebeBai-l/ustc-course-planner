@@ -1,0 +1,25 @@
+{
+  "training_requirements": [
+    {
+      "id": "TR-SYN-CORE",
+      "requirement_type": "course",
+      "course_code": "SYN1001",
+      "course_name": "Synthetic Data Foundations",
+      "required": true,
+      "required_credits": 2,
+      "recommended_term": 1
+    },
+    {
+      "id": "TR-SYN-GROUP",
+      "requirement_type": "group",
+      "course_codes": [
+        "SYN2001",
+        "SYN3001"
+      ],
+      "course_name": "Synthetic Methods Group",
+      "required": false,
+      "required_credits": 2,
+      "required_by_term": 4
+    }
+  ]
+}

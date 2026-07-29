@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prioritize core methods; feasibility remains owned by the deterministic solver.",
+    "course_intents": [
+      {
+        "intent_id": "INT-CONSTRAINED",
+        "priority": "high",
+        "goal": "Cover the synthetic core and reliable learning methods.",
+        "match_terms": [
+          "synthetic data foundations",
+          "reliable machine learning"
+        ],
+        "rationale": "The plan and preferences support these subjects.",
+        "evidence_refs": [
+          "request:preferences",
+          "audit:TR-SYN-CORE"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Rank supported groups without claiming that the requested credit target is feasible.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-54a234240ff5",
+        "priority": "must_consider",
+        "utility_score": 96,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "degree_progress",
+            "message": "Supports the required synthetic core.",
+            "evidence_refs": [
+              "audit:TR-SYN-CORE",
+              "catalog:CAT-54a234240ff5"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-c71f90158311",
+        "priority": "prefer",
+        "utility_score": 84,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the reliable-learning goal.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-c71f90158311"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

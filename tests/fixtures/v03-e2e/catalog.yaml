@@ -1,0 +1,77 @@
+courses:
+  - id: SYN1001-01
+    course_code: SYN1001
+    class_code: "01"
+    course_name: 合成课程甲
+    teacher: 匿名教师甲
+    credits: 2
+    hours: 32
+    campus: west
+    location: 西区合成教室101
+    meetings:
+      - weekday: 1
+        periods: [1, 2]
+        weeks: [1, 2, 3, 4]
+        campus: west
+        location: 西区合成教室101
+    locked: false
+    replaceable: false
+    source: anonymous-synthetic-fixture
+    confidence: high
+  - id: SYN1002-01
+    course_code: SYN1002
+    class_code: "01"
+    course_name: 合成课程乙
+    teacher: 匿名教师乙
+    credits: 2
+    hours: 32
+    campus: west
+    location: 西区合成教室102
+    meetings:
+      - weekday: 2
+        periods: [1, 2]
+        weeks: [1, 2, 3, 4]
+        campus: west
+        location: 西区合成教室102
+    locked: false
+    replaceable: false
+    source: anonymous-synthetic-fixture
+    confidence: high
+  - id: SYN1003-01
+    course_code: SYN1003
+    class_code: "01"
+    course_name: 合成课程丙
+    teacher: 匿名教师丙
+    credits: 2
+    hours: 32
+    campus: west
+    location: 西区合成教室103
+    meetings:
+      - weekday: 3
+        periods: [1, 2]
+        weeks: [1, 2, 3, 4]
+        campus: west
+        location: 西区合成教室103
+    locked: false
+    replaceable: false
+    source: anonymous-synthetic-fixture
+    confidence: high
+  - id: SYN1004-01
+    course_code: SYN1004
+    class_code: "01"
+    course_name: 合成课程丁
+    teacher: 匿名教师丁
+    credits: 2
+    hours: 32
+    campus: west
+    location: 西区合成教室104
+    meetings:
+      - weekday: 4
+        periods: [1, 2]
+        weeks: [1, 2, 3, 4]
+        campus: west
+        location: 西区合成教室104
+    locked: false
+    replaceable: false
+    source: anonymous-synthetic-fixture
+    confidence: high

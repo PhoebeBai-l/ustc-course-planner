@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Balance the named learning goal with the outstanding foundation requirement.",
+    "course_intents": [
+      {
+        "intent_id": "INT-DEG-1",
+        "priority": "high",
+        "goal": "Complete the required systems foundation.",
+        "match_terms": [
+          "DEG1001"
+        ],
+        "rationale": "The training plan identifies this required course.",
+        "evidence_refs": [
+          "audit:REQ-DEG1001-CORE"
+        ]
+      },
+      {
+        "intent_id": "INT-DEG-2",
+        "priority": "high",
+        "goal": "Study advanced learning theory.",
+        "match_terms": [
+          "Advanced Learning Theory"
+        ],
+        "rationale": "The course is explicitly named in the request.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prefer the outstanding foundation requirement and the named theory course.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-5413cf219ddf",
+        "priority": "must_consider",
+        "utility_score": 97,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "degree_progress",
+            "message": "Advances the outstanding required foundation.",
+            "evidence_refs": [
+              "audit:REQ-DEG1001-CORE",
+              "catalog:CAT-5413cf219ddf"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-476f2fa7d958",
+        "priority": "must_consider",
+        "utility_score": 94,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches the named learning-theory goal.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-476f2fa7d958"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Select the requested base courses while leaving section feasibility to the solver.",
+    "course_intents": [
+      {
+        "intent_id": "INT-SEC-1",
+        "priority": "high",
+        "goal": "Study causal learning methods.",
+        "match_terms": [
+          "Causal Learning Methods"
+        ],
+        "rationale": "The base course is explicitly requested.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      },
+      {
+        "intent_id": "INT-SEC-2",
+        "priority": "medium",
+        "goal": "Add an optimization clinic.",
+        "match_terms": [
+          "Applied Optimization Clinic"
+        ],
+        "rationale": "Optimization is explicitly requested.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prefer both requested base courses; the solver must choose the non-conflicting section.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-c420d38c78f2",
+        "priority": "must_consider",
+        "utility_score": 96,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches the requested causal-learning course.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-c420d38c78f2"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-3c006263c2ce",
+        "priority": "prefer",
+        "utility_score": 84,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Supports the requested optimization direction.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-3c006263c2ce"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
