@@ -1,8 +1,10 @@
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
@@ -200,6 +202,31 @@ class PaikeIngestionTests(unittest.TestCase):
             output = json.loads(out_path.read_text(encoding="utf-8"))
             self.assertEqual(output["source_url"], source_path.as_uri())
             self.assertEqual(output["items"][0]["rating"], 9.3)
+
+    def test_windows_drive_file_uri_is_converted_to_native_path(self):
+        converted = ingest_paike.file_url_to_path("file:///E:/anonymous%20data/paike.js")
+
+        self.assertEqual(converted, Path(r"E:\anonymous data\paike.js"))
+
+    def test_https_paike_download_uses_http_client(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload = b"window.courseRating = [];"
+            with mock.patch.object(ingest_paike, "urlopen", return_value=io.BytesIO(payload)) as urlopen:
+                downloaded = ingest_paike.download_paike_data(
+                    "https://example.invalid/data.js",
+                    tmp,
+                    refresh=True,
+                )
+
+            self.assertEqual(downloaded.read_bytes(), payload)
+            request = urlopen.call_args.args[0]
+            self.assertEqual(request.full_url, "https://example.invalid/data.js")
+            self.assertEqual(request.get_header("User-agent"), "ustc-course-planner/1.0")
+
+    def test_unsupported_paike_url_scheme_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "unsupported paike URL scheme"):
+                ingest_paike.download_paike_data("ftp://example.invalid/data.js", tmp, refresh=True)
 
 
 if __name__ == "__main__":

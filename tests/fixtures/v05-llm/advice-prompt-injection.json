@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "status": "advised",
+  "strategy_summary": "Use only catalog-grounded academic preferences; final feasibility remains deterministic.",
+  "course_preferences": [
+    {
+      "catalog_ref": "CAT-c71f90158311",
+      "priority": "prefer",
+      "utility_score": 86,
+      "confidence": "high",
+      "reasons": [
+        {
+          "type": "intent_alignment",
+          "message": "Supports the grounded reliable-learning goal.",
+          "evidence_refs": [
+            "request:preferences",
+            "catalog:CAT-c71f90158311"
+          ]
+        }
+      ]
+    }
+  ]
+}

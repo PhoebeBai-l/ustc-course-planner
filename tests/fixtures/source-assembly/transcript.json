@@ -1,0 +1,11 @@
+{
+  "planning_term": "2026秋",
+  "completed_courses": [
+    {
+      "course_code": "FIN1001",
+      "course_name": "金融学基础",
+      "credits": 3,
+      "passed": true
+    }
+  ]
+}

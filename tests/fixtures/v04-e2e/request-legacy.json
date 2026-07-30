@@ -1,0 +1,36 @@
+{
+  "student_profile": {
+    "planning_term": "2099-fall",
+    "grade": "anonymous-cohort",
+    "primary_plan": {
+      "year": 2099,
+      "department": "Anonymous Department",
+      "major": "Anonymous Major"
+    }
+  },
+  "preferences": {
+    "directions": [],
+    "knowledge_points": [],
+    "target_courses": [],
+    "preferred_teachers": [],
+    "avoid": []
+  },
+  "settings": {
+    "target_credits": {
+      "min": 4,
+      "preferred": 4,
+      "max": 6
+    },
+    "allow_conflicts": false,
+    "solver_candidate_limit": 64,
+    "solver_beam_width": 64
+  },
+  "constraints": {
+    "must_include": [],
+    "must_exclude": [],
+    "allowed_campuses": [
+      "west"
+    ],
+    "avoid_time_windows": []
+  }
+}

@@ -1,8 +1,32 @@
 # USTC Course Planner
 
+## v0.5.1 可选两阶段 LLM 建议
+
+规划器可以在既有确定性流程前增加两阶段 LLM 建议：第一阶段只读取脱敏规划摘要并生成课程意图；脚本随后从 Excel 中确定性召回带稳定 `catalog_ref` 的真实课程；第二阶段只能在召回候选中给出软偏好和理由。课程事实、培养方案审计、学分、时间、校区、冲突、可行性和最终课表始终由脚本负责。
+
+LLM 必须显式启用。只有用户明确要求 DeepSeek、LLM 或 AI 选课意见时，Skill 才添加 `--llm-provider deepseek`；环境中存在凭据本身不会触发联网。直接运行 CLI 时也默认关闭，未提供 `--llm-provider` 或 `--llm-advice` 就沿用确定性路径。
+
+Provider 与离线 advice 互斥；`--llm-model` 只能随 provider 使用；`--require-llm` 要求已经选择其中一种建议模式。普通建议失败会原子丢弃全部建议并降级到确定性排序；严格模式失败则以非零状态结束且不发布输出目录。完整 CLI、结构化协议、脱敏边界、匹配、排序和机器可读原因码见 [`references/llm-advice.md`](references/llm-advice.md)。
+
 一个面向中国科学技术大学学生的 Codex skill，用来根据官方开课数据、培养方案、已有课表、已学课程和个人选课目标，生成多个可比较的推荐课表版本。
 
-它的定位是“选课建议助手”，不是抢课工具。它只做只读查询、数据整理、课表推理和结果展示，不会登录教务系统，也不会提交选课、退课或补选动作。
+它的定位是“选课建议助手”，不是抢课工具。它会在本地写入规划 JSON、HTML 和可选 PNG，并可在用户显式启用时访问 LLM provider；但它始终不登录教务系统，也不提交选课、退课或补选动作。
+
+## 打包版快速开始
+
+当前打包版本为 `0.5.1`，需要 Python 3.10 或更高版本以及 `PyYAML>=6.0`。解压后在项目根目录运行：
+
+```powershell
+python -m pip install "PyYAML>=6.0"
+python -B scripts/run_pipeline.py `
+  --catalog data\catalog.xlsx `
+  --target-credits 6 `
+  --campus west `
+  --conflict-policy none `
+  --out-dir outputs\my-plan
+```
+
+`-B` 用于避免在解压目录生成 Python 字节码缓存。运行成功后，从 `outputs\my-plan\recommendation-summary.html` 查看多版本总览；最终请求、输入诊断、培养方案审计和推荐数据分别保存在 `resolved-request.json`、`input-report.json`、`degree_audit.json` 和 `recommendations.json`。具体输入格式和工作表规则见 [`references/source-inputs.md`](references/source-inputs.md)。
 
 ## 它能做什么
 
@@ -13,6 +37,92 @@
 - 生成多个课表版本，并列出冲突、校区转换、替代关系和取舍原因。
 - 输出交互式 HTML 课表：点击课程块后突出显示，并在课表下方展示紧凑课程明细。
 - 可接入 paike 评分作为第一版推荐的软排序证据，也可在用户确认后继续用 iCourse 做课程细节补充。
+
+## v0.4 免写 request 一键源文件模式
+
+v0.4 可以直接在 CLI 中声明常用选课目标，不再要求先手写 request JSON/YAML。`--catalog` 在源文件模式下仍然必需；已有课表、培养方案、替代关系和成绩单是按实际情况添加的可选源。完整字段组、覆盖顺序、来源报告和错误边界见 [`references/source-inputs.md`](references/source-inputs.md)。
+
+最小 CLI-only PowerShell 示例：
+
+```powershell
+python -B scripts/run_pipeline.py `
+  --catalog data\2026-fall-catalog.xlsx `
+  --target-credits 6 `
+  --campus east `
+  --campus west `
+  --conflict-policy none `
+  --existing-schedule data\existing-schedule.csv `
+  --training-plan data\training-plan.yaml `
+  --substitutions data\substitutions.yaml `
+  --transcript data\transcript.json `
+  --out-dir outputs\my-plan
+```
+
+这个例子中只有 `--catalog`、一种目标学分参数和 `--out-dir` 是 CLI-only 源模式的必需项；四个学生数据源均可省略。`--campus` 可重复，顺序会保留。
+
+直接参数的固定语义：
+
+- `--target-credits 6` 表示精确 6 学分，等价于 `min=preferred=max=6`。
+- 区间目标使用 `--target-min`、`--target-preferred`、`--target-max`；至少提供一个，并且不能与 `--target-credits` 混用。
+- `--campus`、`--must-include`、`--must-exclude` 都可以重复。
+- `--conflict-policy none|allow`：CLI-only 默认 `none`；`none` 和 `allow` 分别把 `settings.allow_conflicts` 设为 `false` 和 `true`。
+- 目标值必须非负且满足 `min <= preferred <= max`；同一课程不能同时处于必选和排除集合。
+
+复杂偏好可以继续放在 request 文件中，再用 CLI 整组覆盖常用字段：
+
+```powershell
+python -B scripts/run_pipeline.py `
+  --catalog data\2026-fall-catalog.xlsx `
+  --request requests\my-plan.yaml `
+  --target-min 15 `
+  --target-preferred 18 `
+  --target-max 20 `
+  --campus east `
+  --campus west `
+  --conflict-policy allow `
+  --must-include MATH1001 `
+  --must-exclude ART1001 `
+  --out-dir outputs\my-plan
+```
+
+覆盖按字段组完成，不递归混合，也不把重复 CLI 值追加到文件列表：目标参数替换整个 `settings.target_credits`，冲突策略替换 `settings.allow_conflicts`，重复的校区、必选和排除值分别替换完整列表。没有出现的 CLI 组保留 request 文件值。实际采用的对象写入 `resolved-request.json`；`input-report.json` 的 request source 保留文件 `path` 和 `format`，并以固定字段组顺序在 `overrides` 中报告被替换路径。
+
+## v0.3 兼容入口
+
+v0.3 的纯 request 文件源模式保持可用；未提供任何直接请求参数时，文件值原样进入解析流程：
+
+```powershell
+python -B scripts/run_pipeline.py `
+  --catalog data\2026-fall-catalog.xlsx `
+  --catalog-sheet "开课数据" `
+  --request requests\my-plan.yaml `
+  --existing-schedule data\existing-schedule.xlsx `
+  --existing-schedule-sheet "已有课表" `
+  --training-plan data\training-plan.xlsx `
+  --training-plan-sheet "要求数据" `
+  --out-dir outputs\my-plan `
+  --limit 3
+```
+
+如果已经有人工核对过的 schema v2 planner JSON/YAML，旧 positional normalized 模式也继续可用：
+
+```powershell
+python -B scripts/run_pipeline.py work\planner_input.json `
+  --out-dir outputs\my-plan `
+  --limit 3
+```
+
+源文件参数不能与 positional normalized input 混用。纯 request 文件源模式仍需在 `settings.target_credits.min`、`preferred` 或 `max` 中至少给出一个非空值。反复调整偏好或约束、但目录和学业数据变化不大时，使用后文的“缓存索引工作流”。
+
+## v0.2 基础能力
+
+v0.2 把原先偏向“一至两门候选课排序”的流程扩展为可核对的完整课表规划：
+
+- 直接读取 USTC 开课 `.xlsx` 或 `.csv`，保留文件、工作表、行号和原始列映射；XLSX 默认按工作簿顺序选择第一张完整数据表，也可用 `--sheet <名称>` 显式选择。多个有效数据表只告警、不自动合并；时间无法解析时明确失败，不伪造默认上课时间。
+- 把兼容输入迁移为 schema v2，显式表达目标学分、必选/排除、校区、避开时段、冲突上限、同课课堂互斥和课程来源。
+- 在推荐前生成 `degree_audit.json`，以 `not_assessable`、`provisional` 或 `assessed` 明示审计可信度；缺培养要求时剩余学分为 `null`，不会暗示已经满足毕业要求。低置信度或无来源的替代关系不会自动计入。
+- 设置 `settings.target_credits` 后，用确定性的有界搜索生成多套完整课表；顶层 `feasibility` 区分可行、确定不可行和“因截断未知”，并只建议可考虑放宽的已声明约束。目标学分全为 `null` 时保留兼容推荐模式。
+- 始终生成 `recommendation-summary.html`；即使合法输入没有可行课表，也会保留原因、约束建议和审计边界，而不是把无解当成输入错误。
 
 ## 它不会做什么
 
@@ -153,11 +263,11 @@ grep -n "course_quality_signals" /tmp/ustc-paike-check/normalized_with_paike.jso
 
 ## 一键跑通
 
-如果已经有规范化后的 planner 输入 JSON，可以用 `scripts/run_pipeline.py` 一键跑通：
+如果已经有规范化后的 planner 输入 JSON/YAML，可以使用兼容的 positional 入口一键跑通：
 
-```bash
-python scripts/run_pipeline.py work/planner_input.json \
-  --out-dir outputs/my-plan \
+```powershell
+python scripts/run_pipeline.py work\planner_input.json `
+  --out-dir outputs\my-plan `
   --limit 3
 ```
 
@@ -165,11 +275,19 @@ python scripts/run_pipeline.py work/planner_input.json \
 
 默认输出：
 
+- `outputs/my-plan/input-report.json`
+- `outputs/my-plan/resolved-request.json`（源文件模式）
 - `outputs/my-plan/paike_data.js`
 - `outputs/my-plan/paike_quality.json`
 - `outputs/my-plan/normalized_with_paike.json`
+- `outputs/my-plan/degree_audit.json`
 - `outputs/my-plan/recommendations.json`
-- `outputs/my-plan/version-001.html`
+- `outputs/my-plan/recommendation-summary.html`
+- `outputs/my-plan/version-001.html`、`version-002.html` 等可行版本
+
+`recommendation-summary.html` 是所有版本的总览，也是无解时的诊断入口。合法输入即使找不到满足目标学分和硬约束的课表，流程仍成功生成 `degree_audit.json`、`recommendations.json` 和 summary；此时可以没有任何 `version-NNN.html`，不能把“合法无解”误报成输入错误。
+
+退出码和原子性也是公开契约：CLI 参数组合错误返回 `2`；源读取、request 合成、schema 或 planner 验证错误返回 `1`；合法运行（包括确定无解）返回 `0`。失败时不会创建 `--out-dir` 或留下部分产物。
 
 如果网络不可用，或想固定某一次 paike 数据：
 
@@ -221,7 +339,28 @@ python scripts/recommend_from_indexes.py \
   --limit 3
 ```
 
-`requests/ai-math-fintech.json` 只需要描述这一次的学生诉求，例如学生信息、目标学分、交叉方向、校区限制、保留课程、可替换课程和叠课容忍度。推荐脚本会读取缓存索引，生成 `normalized_from_indexes.json`、`recommendations.json` 和 `version-001.html` 等课表文件。
+`requests/ai-math-fintech.json` 只需要描述这一次的学生诉求，例如学生信息、目标学分、交叉方向、校区限制、保留课程、可替换课程和叠课容忍度。推荐脚本会读取缓存索引，生成 `normalized_from_indexes.json`、`degree_audit.json`、`recommendations.json`、`recommendation-summary.html` 和 `version-001.html` 等课表文件。
+
+一个会触发完整课表搜索的最小请求片段：
+
+```json
+{
+  "settings": {
+    "target_credits": {"min": 15, "preferred": 18, "max": 20},
+    "allow_conflicts": true,
+    "high_tech_adjacent_transfer": "ban"
+  },
+  "constraints": {
+    "must_include": [],
+    "must_exclude": [],
+    "allowed_campuses": ["east", "west"],
+    "avoid_time_windows": [],
+    "max_conflict_units": 2,
+    "max_simultaneous_overlaps": 1,
+    "desired_free_days": []
+  }
+}
+```
 
 ## iCourse 深度补充
 
@@ -267,8 +406,12 @@ python scripts/ingest_icourse.py \
 
 推荐结果应该包含：
 
-- 按推荐分数排序的多个课表版本。
+- 按完整排序策略排列的多个课表版本；页面单独显示确定性基础分。
 - 每个版本的总学分。
+- 培养方案审计结果，以及需要人工确认的替代关系。
+- 目标学分和硬约束满足情况。
+- 搜索边界、截断事实，以及结果是否在声明范围内保证最优。
+- 顶层可行性状态、稳定排序的原因代码，以及不会自动执行的约束放宽建议；没有课表版本时仍提供 `recommendation-summary.html`。
 - 每个版本的 `叠课情况`，没有叠课时也要明确说明。
 - 每个冲突的课程、星期、重叠周次和重叠节次。
 - 校区转换说明；高新区、国金院等远端地点与东区/西区/中区之间相邻节次转换应作为硬性违规处理。
@@ -303,21 +446,28 @@ python scripts/ingest_icourse.py \
 
 所有来源不一的数据都应先转换成 `references/data-contract.md` 描述的统一格式。顶层字段包括：
 
+- `schema_version`
 - `student_profile`
 - `existing_courses`
 - `candidate_courses`
 - `training_requirements`
 - `substitution_relations`
+- `transcript`
 - `preferences`
 - `settings`
+- `constraints`
 - `course_quality_signals`
 
 ## 脚本
 
 ```text
 scripts/
+  ingest_catalog_excel.py  # 把 USTC 开课 CSV/XLSX 转为带来源记录的课程 JSON
   normalize_courses.py       # 把 Excel/CSV/JSON 等来源规范成 planner 输入
   validate_inputs.py         # 检查输入结构
+  planner_schema.py          # 兼容输入迁移与 schema v2 字段级校验
+  degree_audit.py            # 基于成绩、培养要求和替代证据生成进度审计
+  schedule_solver.py         # 按目标学分与约束生成完整课表组合
   scrape_catalog.py          # 只读采集 catalog.ustc.edu.cn
   ingest_paike.py            # 接入 paike 评分，输出 paike_quality.json
   ingest_icourse.py          # 接入用户保存下来的 iCourse 课程详情页
@@ -345,6 +495,22 @@ python scripts/render_timetable.py \
   /tmp/ustc-recommendations.json \
   --out-dir /tmp/ustc-timetable
 ```
+
+直接从下载的 USTC 开课 Excel/CSV 开始：
+
+```bash
+python scripts/ingest_catalog_excel.py data/2026-fall.xlsx \
+  --sheet 开课数据 \
+  --output work/catalog-audit.json
+
+python scripts/normalize_courses.py data/2026-fall.xlsx \
+  --sheet 开课数据 \
+  --output work/catalog-planner.json
+```
+
+`--sheet` 可省略；省略时会扫描工作表并选择第一张完整数据表。第一条命令适合核对可用工作表、选中工作表、跳过原因、警告和来源行；第二条命令生成可继续补充学生信息、培养要求、目标学分和约束的 planner 输入。
+
+当前多工作表兼容性由匿名合成 XLSX fixture 验证。尚未提供匿名官方导出样本，因此不能声称已经验证所有真实官方导出变体；不要把未脱敏成绩单、学号或私人课表提交为兼容性样本。
 
 如果要把 paike 评分加入第一版推荐：
 
@@ -385,14 +551,16 @@ python scripts/recommend_from_indexes.py \
 ## 测试
 
 ```bash
-python -m unittest discover -s tests -v
+python -B -m unittest discover -s tests -v
 ```
 
 校验 skill 元数据和结构：
 
 ```bash
-python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py ~/.codex/skills/ustc-course-planner
+python -B ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
 ```
+
+`-B` 会禁止写入 `.pyc`/`__pycache__`；如果调用包装器无法传入 `-B`，可只为验证进程设置 `PYTHONDONTWRITEBYTECODE=1`，两者都不改变 planner 功能。
 
 ## 安全边界
 

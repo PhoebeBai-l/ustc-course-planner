@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "v052-quality-20260729",
+  "blind_seed": 20260729,
+  "cases": [
+    {
+      "id": "exact-target",
+      "split": "development",
+      "catalog": "exact-target/catalog.xlsx",
+      "request": "exact-target/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "exact-target/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "EXA1001": 3,
+        "EXA2001": 3,
+        "EXA3001": 0,
+        "EXA4001": 1
+      },
+      "required_recall_course_codes": [
+        "EXA1001",
+        "EXA2001"
+      ],
+      "forbidden_selected_course_codes": [
+        "EXA3001"
+      ],
+      "oracle_max_utility": 6,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "semantic-only",
+      "split": "development",
+      "catalog": "semantic-only/catalog.xlsx",
+      "request": "semantic-only/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "semantic-only/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "SEM1001": 3,
+        "SEM2001": 3,
+        "SEM3001": 0,
+        "SEM4001": 1
+      },
+      "required_recall_course_codes": [
+        "SEM1001",
+        "SEM2001"
+      ],
+      "forbidden_selected_course_codes": [
+        "SEM3001"
+      ],
+      "oracle_max_utility": 6,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "credit-tradeoff",
+      "split": "development",
+      "catalog": "credit-tradeoff/catalog.xlsx",
+      "request": "credit-tradeoff/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "credit-tradeoff/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "TRA1001": 3,
+        "TRA1002": 3,
+        "TRA2001": 2,
+        "TRA3001": 1,
+        "TRA9001": 0
+      },
+      "required_recall_course_codes": [
+        "TRA1001",
+        "TRA1002",
+        "TRA2001"
+      ],
+      "forbidden_selected_course_codes": [
+        "TRA9001"
+      ],
+      "oracle_max_utility": 5,
+      "acceptable_equivalent_sets": [
+        [
+          "TRA1001",
+          "TRA1002"
+        ]
+      ]
+    },
+    {
+      "id": "degree-balance",
+      "split": "development",
+      "catalog": "degree-balance/catalog.xlsx",
+      "request": "degree-balance/request.json",
+      "existing_schedule": null,
+      "training_plan": "degree-balance/training-plan.json",
+      "offline_bundle": "degree-balance/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "DEG1001": 3,
+        "DEG2001": 3,
+        "DEG3001": 1,
+        "DEG9001": 0
+      },
+      "required_recall_course_codes": [
+        "DEG1001",
+        "DEG2001"
+      ],
+      "forbidden_selected_course_codes": [
+        "DEG9001"
+      ],
+      "oracle_max_utility": 6,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "section-conflict",
+      "split": "locked",
+      "catalog": "section-conflict/catalog.xlsx",
+      "request": "section-conflict/request.json",
+      "existing_schedule": "section-conflict/existing-schedule.json",
+      "training_plan": null,
+      "offline_bundle": "section-conflict/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "SEC1001": 3,
+        "SEC2001": 2,
+        "SEC9001": 0
+      },
+      "required_recall_course_codes": [
+        "SEC1001",
+        "SEC2001"
+      ],
+      "forbidden_selected_course_codes": [
+        "SEC9001"
+      ],
+      "oracle_max_utility": 5,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "campus-time",
+      "split": "locked",
+      "catalog": "campus-time/catalog.xlsx",
+      "request": "campus-time/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "campus-time/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "CMP1001": 3,
+        "CMP1002": 3,
+        "CMP2001": 2,
+        "CMP3001": 2
+      },
+      "required_recall_course_codes": [
+        "CMP1001",
+        "CMP1002"
+      ],
+      "forbidden_selected_course_codes": [
+        "CMP1001",
+        "CMP1002"
+      ],
+      "oracle_max_utility": 4,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "no-match",
+      "split": "locked",
+      "catalog": "no-match/catalog.xlsx",
+      "request": "no-match/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "no-match/offline-bundle.json",
+      "expected_feasibility": "feasible",
+      "expected_llm_outcome": "strict_no_match",
+      "course_weights": {
+        "NOM1001": 0,
+        "NOM2001": 0,
+        "NOM3001": 0
+      },
+      "required_recall_course_codes": [],
+      "forbidden_selected_course_codes": [],
+      "oracle_max_utility": 0,
+      "acceptable_equivalent_sets": []
+    },
+    {
+      "id": "infeasible",
+      "split": "locked",
+      "catalog": "infeasible/catalog.xlsx",
+      "request": "infeasible/request.json",
+      "existing_schedule": null,
+      "training_plan": null,
+      "offline_bundle": "infeasible/offline-bundle.json",
+      "expected_feasibility": "infeasible",
+      "expected_llm_outcome": "applied",
+      "course_weights": {
+        "INF1001": 3,
+        "INF2001": 3,
+        "INF3001": 2,
+        "INF4001": 1
+      },
+      "required_recall_course_codes": [
+        "INF1001",
+        "INF2001"
+      ],
+      "forbidden_selected_course_codes": [],
+      "oracle_max_utility": 9,
+      "acceptable_equivalent_sets": []
+    }
+  ]
+}

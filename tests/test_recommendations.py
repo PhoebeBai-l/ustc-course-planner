@@ -15,6 +15,15 @@ def json_clone(value):
 
 
 class RecommendationTests(unittest.TestCase):
+    def test_legacy_result_includes_top_level_feasibility(self):
+        data = planner_core.load_data(str(SKILL_ROOT / "tests/fixtures/sample_input.json"))
+
+        result = planner_core.generate_recommendation_result(data, limit=5)
+
+        self.assertEqual(result["feasibility"]["status"], "feasible")
+        self.assertEqual(result["feasibility"]["reason_codes"], [])
+        self.assertEqual(result["feasibility"]["relaxation_suggestions"], [])
+
     def test_recommendations_include_multiple_ranked_versions(self):
         data = planner_core.load_data(str(SKILL_ROOT / "tests/fixtures/sample_input.json"))
         versions = planner_core.generate_recommendations(data, limit=5)

@@ -1,0 +1,11 @@
+{
+  "substitution_relations": [
+    {
+      "source_course_code": "BASE1001",
+      "target_course_code": "SYN1004",
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high",
+      "confirmed_by_user": false
+    }
+  ]
+}

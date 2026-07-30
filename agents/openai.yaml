@@ -1,7 +1,7 @@
 interface:
   display_name: "USTC Course Planner"
-  short_description: "Rank and render USTC course timetables"
-  default_prompt: "Use $ustc-course-planner to recommend ranked USTC course timetable versions from my current schedule, training plan, substitutions, and course interests."
+  short_description: "Plan and compare USTC term timetables"
+  default_prompt: "Use $ustc-course-planner to turn my USTC catalog, existing schedule, training plan, completed courses, credit target, and constraints into ranked timetable versions for my target term. Keep course facts, degree audit, matching, feasibility, and every hard constraint deterministic. Keep LLM advice off unless I explicitly request DeepSeek, LLM, or AI advice; when requested, use it only for soft ranking and evidence-backed explanations."
 
 policy:
   allow_implicit_invocation: true

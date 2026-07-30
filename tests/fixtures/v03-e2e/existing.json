@@ -1,0 +1,28 @@
+{
+  "existing_courses": [
+    {
+      "id": "BASE1001-01",
+      "course_code": "BASE1001",
+      "class_code": "01",
+      "course_name": "合成已有课程",
+      "teacher": "匿名教师戊",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "西区合成教室201",
+      "meetings": [
+        {
+          "weekday": 5,
+          "periods": [1, 2],
+          "weeks": [1, 2, 3, 4],
+          "campus": "west",
+          "location": "西区合成教室201"
+        }
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    }
+  ]
+}

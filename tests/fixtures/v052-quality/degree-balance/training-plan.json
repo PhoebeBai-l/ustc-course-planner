@@ -1,0 +1,13 @@
+{
+  "training_requirements": [
+    {
+      "id": "REQ-DEG1001-CORE",
+      "requirement_type": "course",
+      "course_code": "DEG1001",
+      "course_name": "Systems Foundations",
+      "required": true,
+      "required_credits": 2,
+      "recommended_term": 1
+    }
+  ]
+}

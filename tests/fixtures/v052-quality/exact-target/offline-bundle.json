@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prioritize the two explicitly named target courses.",
+    "course_intents": [
+      {
+        "intent_id": "INT-EXACT-1",
+        "priority": "high",
+        "goal": "Study reliable machine learning.",
+        "match_terms": [
+          "Reliable Machine Learning"
+        ],
+        "rationale": "The course is explicitly named in the request.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      },
+      {
+        "intent_id": "INT-EXACT-2",
+        "priority": "high",
+        "goal": "Study applied optimization.",
+        "match_terms": [
+          "Applied Optimization"
+        ],
+        "rationale": "The course is explicitly named in the request.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prefer both explicitly named courses; facts and feasibility remain deterministic.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-05da5fcadcac",
+        "priority": "must_consider",
+        "utility_score": 96,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches an explicitly named target.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-05da5fcadcac"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-c05669704bfd",
+        "priority": "must_consider",
+        "utility_score": 94,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly matches the second explicitly named target.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-c05669704bfd"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

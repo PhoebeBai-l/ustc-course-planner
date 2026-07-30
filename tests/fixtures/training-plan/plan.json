@@ -1,0 +1,21 @@
+{
+  "training_requirements": [
+    {
+      "id": "JSON-COURSE",
+      "course_code": "math1001",
+      "course_name": "高等数学（匿名）",
+      "required": true,
+      "credits": "4学分",
+      "recommended_term": "第1学期"
+    },
+    {
+      "id": "JSON-BUCKET",
+      "requirement_type": "credit_bucket",
+      "eligible_course_codes": ["HUM1001", "HUM1002"],
+      "course_name": "人文通识",
+      "required": false,
+      "required_credits": 2,
+      "required_by_term": "6"
+    }
+  ]
+}

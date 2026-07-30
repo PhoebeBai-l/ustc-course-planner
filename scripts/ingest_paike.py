@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, url2pathname, urlopen
 
 
 DEFAULT_PAIKE_DATA_URL = "https://raw.githubusercontent.com/feixukeji/paike/main/data.js"
@@ -50,14 +50,29 @@ def download_paike_data(url: str = DEFAULT_PAIKE_DATA_URL, cache_dir: str | Path
     if target.exists() and not refresh:
         return target
     parsed = urlparse(url)
-    if parsed.scheme == "file":
-        source = Path(parsed.path)
+    scheme = parsed.scheme.lower()
+    if scheme == "file":
+        source = file_url_to_path(url)
         target.write_bytes(source.read_bytes())
         return target
+    if scheme not in {"http", "https"}:
+        raise ValueError(f"unsupported paike URL scheme: {parsed.scheme or '(missing)'}")
     request = Request(url, headers={"User-Agent": "ustc-course-planner/1.0"})
     with urlopen(request, timeout=30) as response:
         target.write_bytes(response.read())
     return target
+
+
+def file_url_to_path(url: str) -> Path:
+    """Convert a local or UNC file URL to a platform-native path."""
+    parsed = urlparse(url)
+    if parsed.scheme.lower() != "file":
+        raise ValueError(f"not a file URL: {url}")
+    if parsed.netloc and parsed.netloc.lower() != "localhost":
+        url_path = f"//{parsed.netloc}{parsed.path}"
+    else:
+        url_path = parsed.path
+    return Path(url2pathname(url_path))
 
 
 def load_candidates(path: str) -> list[dict[str, Any]]:

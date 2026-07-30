@@ -1,0 +1,42 @@
+{
+  "student_profile": {
+    "planning_term": "2099-fall",
+    "primary_plan": {
+      "year": 2099,
+      "department": "Anonymous Engineering Department",
+      "major": "Synthetic Systems"
+    }
+  },
+  "preferences": {
+    "directions": [
+      "primary: reliable learning practice",
+      "secondary: applied optimization",
+      "tertiary: responsible AI"
+    ],
+    "knowledge_points": [
+      "robust learning",
+      "optimization"
+    ],
+    "target_courses": [],
+    "preferred_teachers": [],
+    "avoid": []
+  },
+  "settings": {
+    "target_credits": {
+      "min": 4,
+      "preferred": 4,
+      "max": 4
+    },
+    "allow_conflicts": false,
+    "solver_candidate_limit": 64,
+    "solver_beam_width": 64
+  },
+  "constraints": {
+    "must_include": [],
+    "must_exclude": [],
+    "allowed_campuses": [
+      "west"
+    ],
+    "avoid_time_windows": []
+  }
+}

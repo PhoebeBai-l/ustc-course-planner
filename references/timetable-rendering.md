@@ -45,7 +45,11 @@ Show markers for:
 ## HTML Behavior
 
 - Produce a standalone offline HTML file.
-- Include a version summary with score and explanations.
+- Always produce `recommendation-summary.html`, including when no schedule version is feasible. Show top-level feasibility status, ordered reason codes, declared-constraint relaxation suggestions, degree-audit assessment status when available, and the official-audit claim ceiling.
+- Include a version summary with final total credits, newly selected course credits, added-course count, the deterministic base score labeled "越高越优", final-total target-credit range when present, hard-constraint status, and search boundary.
+- When `ranking_breakdown` is present, show `must_consider_count`, `prefer_count`, `utility_sum`, `preferred_credit_distance`, and `ranking_policy`. State that the complete ranking tuple determines version order and that the deterministic base score is only a later tie-breaking metric.
+- Legacy recommendations without `total_credits` or `ranking_breakdown` remain renderable: calculate available credit totals from unique course objects and omit unavailable LLM metrics.
+- If search was truncated, state that global optimality is not guaranteed. If target credits were not set, label the result as compatibility recommendation mode.
 - Make every course block clickable.
 - Highlight the selected course block.
 - Show the selected course's important details in a `selected-course-panel`: classroom ID, credits, teacher, and date/time/location.

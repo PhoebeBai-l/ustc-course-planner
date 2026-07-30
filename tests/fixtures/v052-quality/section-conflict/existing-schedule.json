@@ -1,0 +1,36 @@
+{
+  "existing_courses": [
+    {
+      "id": "FIXED0001-01",
+      "course_code": "FIXED0001",
+      "class_code": "01",
+      "course_name": "Existing Synthetic Seminar",
+      "teacher": "Anonymous Existing Instructor",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "West Synthetic Room FIXED",
+      "meetings": [
+        {
+          "weekday": 2,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "West Synthetic Room FIXED"
+        }
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "anonymous-synthetic-quality-fixture",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "existing_courses": [
+    {
+      "id": "BASE0001-01",
+      "course_code": "BASE0001",
+      "class_code": "01",
+      "course_name": "Existing Synthetic Seminar",
+      "teacher": "Anonymous Existing Instructor",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "West Synthetic Room 001",
+      "meetings": [
+        {
+          "weekday": 2,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "West Synthetic Room 001"
+        }
+      ],
+      "locked": true,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    }
+  ]
+}

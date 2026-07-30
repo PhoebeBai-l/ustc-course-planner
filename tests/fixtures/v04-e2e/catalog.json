@@ -1,0 +1,196 @@
+{
+  "candidate_courses": [
+    {
+      "id": "ANON0001-01",
+      "course_code": "ANON0001",
+      "class_code": "01",
+      "course_name": "Anonymous Course 1",
+      "teacher": "Anonymous Instructor 1",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "WEST-ROOM-01",
+      "meetings": [
+        {
+          "weekday": 1,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "WEST-ROOM-01"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    },
+    {
+      "id": "ANON0002-01",
+      "course_code": "ANON0002",
+      "class_code": "01",
+      "course_name": "Anonymous Course 2",
+      "teacher": "Anonymous Instructor 2",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "WEST-ROOM-02",
+      "meetings": [
+        {
+          "weekday": 2,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "WEST-ROOM-02"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    },
+    {
+      "id": "ANON0003-01",
+      "course_code": "ANON0003",
+      "class_code": "01",
+      "course_name": "Anonymous Course 3",
+      "teacher": "Anonymous Instructor 3",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "WEST-ROOM-03",
+      "meetings": [
+        {
+          "weekday": 3,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "WEST-ROOM-03"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    },
+    {
+      "id": "ANON0004-01",
+      "course_code": "ANON0004",
+      "class_code": "01",
+      "course_name": "Anonymous Course 4",
+      "teacher": "Anonymous Instructor 4",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "WEST-ROOM-04",
+      "meetings": [
+        {
+          "weekday": 4,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "WEST-ROOM-04"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    },
+    {
+      "id": "ANON0005-01",
+      "course_code": "ANON0005",
+      "class_code": "01",
+      "course_name": "Anonymous Course 5",
+      "teacher": "Anonymous Instructor 5",
+      "credits": 2,
+      "hours": 32,
+      "campus": "west",
+      "location": "WEST-ROOM-05",
+      "meetings": [
+        {
+          "weekday": 1,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "west",
+          "location": "WEST-ROOM-05"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    },
+    {
+      "id": "ANON0006-01",
+      "course_code": "ANON0006",
+      "class_code": "01",
+      "course_name": "Anonymous Course 6",
+      "teacher": "Anonymous Instructor 6",
+      "credits": 2,
+      "hours": 32,
+      "campus": "east",
+      "location": "EAST-ROOM-06",
+      "meetings": [
+        {
+          "weekday": 5,
+          "periods": [
+            1,
+            2
+          ],
+          "weeks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "campus": "east",
+          "location": "EAST-ROOM-06"
+        }
+      ],
+      "locked": false,
+      "replaceable": false,
+      "source": "anonymous-synthetic-fixture",
+      "confidence": "high"
+    }
+  ]
+}

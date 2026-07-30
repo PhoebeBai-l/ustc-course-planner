@@ -1,0 +1,26 @@
+{
+  "candidate_courses": [
+    {
+      "id": "CAT-JSON-01",
+      "course_code": "CAT1001",
+      "class_code": "01",
+      "course_name": "结构化目录课程",
+      "teacher": "目录教师",
+      "credits": 3,
+      "hours": 48,
+      "campus": "west",
+      "location": "西区3A101",
+      "meetings": [
+        {
+          "weekday": 1,
+          "periods": [1, 2],
+          "weeks": [1, 2, 3],
+          "campus": "west",
+          "location": "西区3A101"
+        }
+      ],
+      "source": "catalog",
+      "confidence": "high"
+    }
+  ]
+}

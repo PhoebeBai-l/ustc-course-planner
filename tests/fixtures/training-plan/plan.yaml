@@ -1,0 +1,20 @@
+requirements:
+  - id: YAML-COURSE
+    type: course
+    course_code: CS1001
+    course_name: 程序设计（匿名）
+    required: "是"
+    required_credits: 3
+    term_sensitivity:
+      recommended_term: 第2学期
+      applies_to_terms:
+        - 2026秋
+  - id: YAML-GROUP
+    requirement_type: group
+    course_codes:
+      - PHY1001
+      - PHY1002
+    course_name: 物理课程组
+    required: "否"
+    required_credits: 4
+    required_by_term: 第4学期

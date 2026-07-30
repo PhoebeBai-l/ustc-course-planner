@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "intent": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prioritize reliable learning methods, then add optimization within the credit target.",
+    "course_intents": [
+      {
+        "intent_id": "INT-001",
+        "priority": "high",
+        "goal": "Build reliable machine-learning evaluation skills.",
+        "match_terms": [
+          "reliable machine learning",
+          "robust evaluation"
+        ],
+        "rationale": "The request emphasizes reliability and robust evaluation.",
+        "evidence_refs": [
+          "request:preferences",
+          "audit:TR-SYN-GROUP"
+        ]
+      },
+      {
+        "intent_id": "INT-002",
+        "priority": "medium",
+        "goal": "Add practical optimization methods.",
+        "match_terms": [
+          "applied optimization",
+          "optimization"
+        ],
+        "rationale": "Optimization is a stated secondary direction.",
+        "evidence_refs": [
+          "request:preferences"
+        ]
+      }
+    ]
+  },
+  "advice": {
+    "schema_version": "1.0",
+    "status": "advised",
+    "strategy_summary": "Prefer reliable learning and optimization groups; the solver decides the final timetable.",
+    "course_preferences": [
+      {
+        "catalog_ref": "CAT-c71f90158311",
+        "priority": "must_consider",
+        "utility_score": 94,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly supports the primary reliable-learning intent.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-c71f90158311"
+            ]
+          },
+          {
+            "type": "degree_progress",
+            "message": "Belongs to the synthetic methods requirement group.",
+            "evidence_refs": [
+              "audit:TR-SYN-GROUP"
+            ]
+          }
+        ]
+      },
+      {
+        "catalog_ref": "CAT-303b8e7e6361",
+        "priority": "prefer",
+        "utility_score": 82,
+        "confidence": "high",
+        "reasons": [
+          {
+            "type": "intent_alignment",
+            "message": "Directly supports the optimization intent.",
+            "evidence_refs": [
+              "request:preferences",
+              "catalog:CAT-303b8e7e6361"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

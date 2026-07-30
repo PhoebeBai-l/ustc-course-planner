@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import ingest_paike
+import ingest_training_plan
 import normalize_courses
 import planner_core
 
@@ -21,7 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build cached indexes for USTC course planning.")
     parser.add_argument("--catalog", required=True, help="Normalized planner JSON or course-list JSON for candidate courses.")
     parser.add_argument("--existing-schedule", help="Course-list JSON or normalized planner JSON for existing courses.")
-    parser.add_argument("--training-plan", help="JSON list/object for training requirements.")
+    parser.add_argument("--training-plan", help="JSON/YAML/CSV/XLSX training requirements.")
+    parser.add_argument("--training-plan-sheet", help="Training-plan worksheet for XLSX input.")
     parser.add_argument("--substitutions", help="JSON list/object for substitution relations.")
     parser.add_argument("--transcript", help="JSON transcript or learned-course list.")
     parser.add_argument("--paike-data", help="Local paike data.js/JSON file. Overrides download.")
@@ -31,14 +33,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", required=True)
     args = parser.parse_args(argv)
 
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.training_plan_sheet and not args.training_plan:
+        parser.error("--training-plan-sheet requires --training-plan")
 
     catalog_data = load_catalog_index(args.catalog)
     existing_courses = load_course_collection(args.existing_schedule) if args.existing_schedule else []
-    training_requirements = load_index_payload(args.training_plan, default=[]) if args.training_plan else []
+    if args.training_plan:
+        training_report = ingest_training_plan.load_training_plan_with_report(
+            args.training_plan,
+            sheet=args.training_plan_sheet,
+        )
+        training_requirements = training_report["requirements"]
+    else:
+        training_report = empty_training_report()
+        training_requirements = []
     substitutions = load_index_payload(args.substitutions, default=[]) if args.substitutions else []
     transcript = load_index_payload(args.transcript, default={}) if args.transcript else {}
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     quality_items: list[dict[str, Any]] = []
     if not args.skip_paike:
@@ -78,6 +91,12 @@ def main(argv: list[str] | None = None) -> int:
             "training_requirements": len(training_requirements) if isinstance(training_requirements, list) else 0,
             "substitution_relations": len(substitutions) if isinstance(substitutions, list) else 0,
             "paike_quality_signals": len(quality_items),
+        },
+        "source_diagnostics": {
+            "training_plan": training_source_diagnostics(
+                args.training_plan,
+                training_report,
+            ),
         },
     }
     write_json(out_dir / "manifest.json", manifest)
@@ -125,6 +144,35 @@ def load_index_payload(path: str, default: Any) -> Any:
             if key in loaded:
                 return loaded[key] if key not in {"learned_courses"} else {"learned_courses": loaded[key]}
     return loaded
+
+
+def empty_training_report() -> dict[str, Any]:
+    return {
+        "requirements": [],
+        "source_format": None,
+        "available_sheets": [],
+        "selected_sheet": None,
+        "skipped_sheets": [],
+        "warnings": [],
+        "column_mapping": {},
+    }
+
+
+def training_source_diagnostics(
+    path: str | None,
+    report: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "path": str(Path(path).resolve()) if path else None,
+        "format": report["source_format"],
+        "provided": path is not None,
+        "count": len(report["requirements"]),
+        "available_sheets": list(report["available_sheets"]),
+        "selected_sheet": report["selected_sheet"],
+        "skipped_sheets": list(report["skipped_sheets"]),
+        "warnings": list(report["warnings"]),
+        "column_mapping": dict(report["column_mapping"]),
+    }
 
 
 def normalize_transcript(value: Any) -> dict[str, Any]:

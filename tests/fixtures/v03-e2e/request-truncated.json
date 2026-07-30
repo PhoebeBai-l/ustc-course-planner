@@ -1,0 +1,35 @@
+{
+  "student_profile": {
+    "planning_term": "2030秋",
+    "primary_plan": {
+      "year": 2030,
+      "department": "匿名院系",
+      "major": "匿名专业"
+    }
+  },
+  "preferences": {
+    "directions": [],
+    "knowledge_points": [],
+    "target_courses": [],
+    "preferred_teachers": [],
+    "avoid": []
+  },
+  "settings": {
+    "target_credits": {
+      "min": 6,
+      "preferred": 6,
+      "max": 6
+    },
+    "allow_conflicts": false,
+    "solver_candidate_limit": 1,
+    "solver_beam_width": 4
+  },
+  "constraints": {
+    "must_include": [],
+    "must_exclude": [],
+    "allowed_campuses": [
+      "west"
+    ],
+    "avoid_time_windows": []
+  }
+}

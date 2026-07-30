@@ -75,6 +75,12 @@ def validate_data(data: dict[str, Any]) -> list[str]:
         errors.append("preferences must be an object")
     if not isinstance(data.get("settings"), dict):
         errors.append("settings must be an object")
+    else:
+        errors.extend(_validate_target_credits(data["settings"].get("target_credits")))
+
+    constraints = data.get("constraints")
+    if constraints is not None:
+        errors.extend(_validate_solver_constraints(constraints))
 
     for collection_name in ("existing_courses", "candidate_courses"):
         courses = data.get(collection_name, [])
@@ -98,6 +104,113 @@ def validate_data(data: dict[str, Any]) -> list[str]:
                 continue
             for meeting_index, meeting in enumerate(meetings):
                 errors.extend(_validate_meeting(meeting, f"{prefix}.meetings[{meeting_index}]"))
+    return errors
+
+
+def _validate_target_credits(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, dict):
+        return ["settings.target_credits must be an object"]
+    errors: list[str] = []
+    numeric: dict[str, float | None] = {}
+    for key in ("min", "preferred", "max"):
+        if key not in value:
+            errors.append(f"settings.target_credits.{key} is required")
+        item = value.get(key)
+        if item is None:
+            numeric[key] = None
+        elif isinstance(item, (int, float)) and not isinstance(item, bool) and item >= 0:
+            numeric[key] = float(item)
+        else:
+            numeric[key] = None
+            errors.append(
+                f"settings.target_credits.{key} must be a non-negative number or null"
+            )
+    minimum = numeric["min"]
+    preferred = numeric["preferred"]
+    maximum = numeric["max"]
+    if minimum is not None and preferred is not None and minimum > preferred:
+        errors.append("settings.target_credits must satisfy min <= preferred")
+    if preferred is not None and maximum is not None and preferred > maximum:
+        errors.append("settings.target_credits must satisfy preferred <= max")
+    if minimum is not None and maximum is not None and minimum > maximum:
+        errors.append("settings.target_credits must satisfy min <= max")
+    return errors
+
+
+def _validate_solver_constraints(value: Any) -> list[str]:
+    if not isinstance(value, dict):
+        return ["constraints must be an object"]
+    errors: list[str] = []
+    for key in ("must_include", "must_exclude"):
+        items = value.get(key)
+        if items is not None and (
+            not isinstance(items, list)
+            or not all(isinstance(item, str) and item.strip() for item in items)
+        ):
+            errors.append(f"constraints.{key} must be a list of non-empty strings")
+    campuses = value.get("allowed_campuses")
+    if campuses is not None and (
+        not isinstance(campuses, list)
+        or not all(campus in CAMPUSES for campus in campuses)
+    ):
+        errors.append(
+            f"constraints.allowed_campuses must contain only {sorted(CAMPUSES)}"
+        )
+    for key in ("max_conflict_units", "max_simultaneous_overlaps"):
+        item = value.get(key)
+        if item is not None and (
+            not isinstance(item, int)
+            or isinstance(item, bool)
+            or item < 0
+        ):
+            errors.append(f"constraints.{key} must be a non-negative integer or null")
+    windows = value.get("avoid_time_windows")
+    if windows is not None:
+        if not isinstance(windows, list):
+            errors.append("constraints.avoid_time_windows must be a list")
+        else:
+            for index, window in enumerate(windows):
+                if not isinstance(window, dict):
+                    errors.append(
+                        f"constraints.avoid_time_windows[{index}] must be an object"
+                    )
+                    continue
+                weekday = window.get("weekday")
+                periods = window.get("periods")
+                if (
+                    not isinstance(weekday, int)
+                    or isinstance(weekday, bool)
+                    or not 1 <= weekday <= 7
+                ):
+                    errors.append(
+                        f"constraints.avoid_time_windows[{index}].weekday must be an integer from 1 to 7"
+                    )
+                if (
+                    not isinstance(periods, list)
+                    or not periods
+                    or not all(
+                        isinstance(period, int)
+                        and not isinstance(period, bool)
+                        and 1 <= period <= 13
+                        for period in periods
+                    )
+                ):
+                    errors.append(
+                        f"constraints.avoid_time_windows[{index}].periods must contain integers from 1 to 13"
+                    )
+    free_days = value.get("desired_free_days")
+    if free_days is not None and (
+        not isinstance(free_days, list)
+        or not all(
+            isinstance(day, int)
+            and not isinstance(day, bool)
+            and 1 <= day <= 7
+            for day in free_days
+        )
+    ):
+        errors.append("constraints.desired_free_days must contain integers from 1 to 7")
     return errors
 
 
@@ -219,8 +332,75 @@ def meetings_conflict(left: dict[str, Any], right: dict[str, Any]) -> dict[str, 
     }
 
 
-def generate_recommendations(data: dict[str, Any], limit: int | None = None) -> list[dict[str, Any]]:
+def generate_recommendations(
+    data: dict[str, Any],
+    limit: int | None = None,
+    *,
+    beam_width: int | None = None,
+    candidate_limit: int | None = None,
+    validated_advice_by_course_id: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Generate deterministic ranked timetable recommendation versions."""
+    return generate_recommendation_result(
+        data,
+        limit=limit,
+        beam_width=beam_width,
+        candidate_limit=candidate_limit,
+        validated_advice_by_course_id=validated_advice_by_course_id,
+    )["versions"]
+
+
+def generate_recommendation_result(
+    data: dict[str, Any],
+    limit: int | None = None,
+    *,
+    beam_width: int | None = None,
+    candidate_limit: int | None = None,
+    validated_advice_by_course_id: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Return versions and the applicable search/constraint boundary."""
+    settings = data.get("settings") if isinstance(data.get("settings"), dict) else {}
+    target_credits = settings.get("target_credits")
+    target_is_v2_default = isinstance(target_credits, dict) and all(
+        target_credits.get(key) is None for key in ("min", "preferred", "max")
+    )
+    if "target_credits" in settings and not target_is_v2_default:
+        from schedule_solver import solve_schedules
+
+        return solve_schedules(
+            data,
+            limit=limit,
+            beam_width=beam_width,
+            candidate_limit=candidate_limit,
+            validated_advice_by_course_id=validated_advice_by_course_id,
+        )
+
+    versions = _generate_legacy_recommendations(data, limit=limit)
+    return {
+        "versions": versions,
+        "search_summary": {
+            "algorithm": "legacy_single_pair_enumeration",
+            "compatibility_mode": True,
+            "candidate_count_input": len(data.get("candidate_courses", [])),
+            "search_truncated": limit is not None and len(versions) >= limit,
+            "optimality_guaranteed": False,
+            "optimality_scope": "legacy one-or-two-candidate schedules only",
+            "optimality_reason": "settings.target_credits is absent, so legacy behavior is preserved",
+        },
+        "constraints_summary": {
+            "target_credits": None,
+            "compatibility_mode": True,
+        },
+        "feasibility": {
+            "status": "feasible" if versions else "infeasible",
+            "reason_codes": [] if versions else ["no_legacy_recommendation"],
+            "relaxation_suggestions": [],
+        },
+    }
+
+
+def _generate_legacy_recommendations(data: dict[str, Any], limit: int | None = None) -> list[dict[str, Any]]:
+    """Preserve the v0.1 one-or-two-candidate behavior when no credit target exists."""
     existing = [normalize_course_meetings(course) for course in data.get("existing_courses", [])]
     candidates = [normalize_course_meetings(course) for course in data.get("candidate_courses", [])]
     scored_candidates: list[dict[str, Any]] = []
